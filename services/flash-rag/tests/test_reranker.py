@@ -1,0 +1,150 @@
+import asyncio
+from app.models.retrieval import RetrievedChunk
+from app.models.rerank import RankedChunk
+from app.rag.reranker_node import CrossEncoderReranker
+from app.services.rrf_reranker import AlgorithmicRRFReranker
+
+
+def test_empty_candidates():
+    result = asyncio.run(
+        CrossEncoderReranker.rerank(
+            query="What are the terms?",
+            candidate_chunks=[],
+            top_n=5,
+            score_threshold=0.35,
+        )
+    )
+    assert result == []
+
+
+def test_reranker_threshold_filtering_and_ranking():
+    candidates = [
+        RetrievedChunk(
+            chunk_id="1",
+            document_id="doc1",
+            text="Unrelated boilerplate paragraph with zero overlap.",
+            section_header="Appendix",
+        ),
+        RetrievedChunk(
+            chunk_id="2",
+            document_id="doc1",
+            text="Appointment cancellation policy requires 24 hours notice to avoid a fee.",
+            section_header="Cancellation Policy",
+        ),
+        RetrievedChunk(
+            chunk_id="3",
+            document_id="doc1",
+            text="Cancellation policy details are covered under clinic rules.",
+            section_header="General",
+        ),
+    ]
+
+    result = asyncio.run(
+        CrossEncoderReranker.rerank(
+            query="cancellation policy fee",
+            candidate_chunks=candidates,
+            top_n=2,
+            score_threshold=0.45,
+        )
+    )
+
+    assert len(result) <= 2
+    assert all(isinstance(item, RankedChunk) for item in result)
+    assert result[0].chunk_id == "2"
+    assert all(0.20 <= item.relevance_score <= 0.99 for item in result)
+    assert all(item.relevance_score >= 0.45 for item in result)
+
+
+def test_algorithmic_reranker_heading_boost():
+    c_no_heading = RetrievedChunk(
+        chunk_id="a",
+        document_id="doc1",
+        text="Clinic hours are Monday to Friday.",
+        section_header="General",
+    )
+    c_with_heading = RetrievedChunk(
+        chunk_id="b",
+        document_id="doc1",
+        text="Clinic hours are Monday to Friday.",
+        section_header="Clinic Operating Hours",
+    )
+
+    ranked = AlgorithmicRRFReranker.rerank(
+        query="clinic operating hours",
+        candidate_chunks=[c_no_heading, c_with_heading],
+        top_n=2,
+        score_threshold=0.20,
+    )
+    assert ranked[0].chunk_id == "b"
+    assert ranked[0].relevance_score > ranked[1].relevance_score
+
+
+def test_default_threshold_filters_zero_overlap_noise():
+    unrelated = RetrievedChunk(
+        chunk_id="noise",
+        document_id="doc1",
+        text="Completely unrelated paragraph about gardening tools and soil.",
+        section_header="Hobbies",
+    )
+    relevant = RetrievedChunk(
+        chunk_id="hit",
+        document_id="doc1",
+        text="FastAPI gateway proxies authenticated requests to Qdrant retrieval.",
+        section_header="Architecture",
+    )
+
+    ranked = AlgorithmicRRFReranker.rerank(
+        query="Qdrant gateway authentication",
+        candidate_chunks=[unrelated, relevant],
+        top_n=5,
+        score_threshold=0.20,
+    )
+    assert [c.chunk_id for c in ranked] == ["hit"]
+
+
+def test_generic_doc_meta_words_do_not_inflate_negative_grounding_scores():
+    meta_noise = RetrievedChunk(
+        chunk_id="meta-noise",
+        document_id="doc1",
+        text="Personal AI OS audit document summary and file ingestion report retrieved_date 2026-12-18.",
+        section_header="Personal Audit Documents",
+    )
+    ranked = AlgorithmicRRFReranker.rerank(
+        query="What is my blood group and passport expiry date in my personal documents?",
+        candidate_chunks=[meta_noise],
+        top_n=5,
+        score_threshold=0.25,
+    )
+    assert ranked == []
+
+
+def test_scoped_broad_query_preserves_top_candidates_when_threshold_drops_all():
+    candidates = [
+        RetrievedChunk(
+            chunk_id="c1",
+            document_id="scoped-doc",
+            text="FastAPI gateway exposes SSE endpoints for chat streaming and session persistence.",
+            section_header="Gateway",
+        ),
+        RetrievedChunk(
+            chunk_id="c2",
+            document_id="scoped-doc",
+            text="Qdrant hybrid search pairs BGE dense vectors with BM25 sparse hashing.",
+            section_header="Retrieval",
+        ),
+        RetrievedChunk(
+            chunk_id="c3",
+            document_id="scoped-doc",
+            text="HITL research drafts transition to INGESTING with SHA-256 snapshot locking.",
+            section_header="Approval",
+        ),
+    ]
+
+    ranked = AlgorithmicRRFReranker.rerank(
+        query="what is in the uploaded documents summarize selected document",
+        candidate_chunks=candidates,
+        top_n=2,
+        score_threshold=0.25,
+        allow_threshold_fallback=True,
+    )
+    assert [c.chunk_id for c in ranked] == ["c1", "c2"]

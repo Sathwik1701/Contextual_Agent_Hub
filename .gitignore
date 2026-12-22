@@ -1,0 +1,25 @@
+# Environment & Secrets
+.env
+.env.local
+*.env.local
+
+# Local Databases & Vector Storage
+*.db
+*.db-wal
+*.db-shm
+qdrant_local_data/
+
+# Node & Frontend Build
+node_modules/
+dist/
+
+# Python Environments & Caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS Artifacts
+.DS_Store
+Thumbs.db
