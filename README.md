@@ -60,7 +60,7 @@ flowchart LR
   * `EXTERNAL_RESEARCH` for multi-subquery research planning, concurrent web fetching, extraction, evaluation, and Markdown synthesis.
   * Explicit `document_ids` scoping automatically enforces `needs_rag=True` and skips redundant category retries to eliminate wasted double RAG calls.
 * **Resilient Multi-Model Gemini Client (`services/gateway/backend/services/gemini_client.py`):**
-  * Model-level circuit breaker with a `120.0s` cooldown on `HTTP 429`, `HTTP 503`, and `ReadTimeout`.
+  * Model-level circuit breaker with a `60.0s` cooldown (`3` consecutive `HTTP 429`/`503` failures within `60s`), exponential backoff with jitter, and `Retry-After` handling on `429`.
   * Fail-fast streaming timeout (`connect=5.0s, read=15.0s, write=10.0s, pool=5.0s`) and explicit `timeout=10.0s` on `intent_router_node`.
   * Conditional `thinkingBudget` handling (passed only to non-`lite` models) and lenient JSON repair (`_parse_json_lenient`).
   * Mid-stream `finishReason` inspection raises structured `GeminiStreamError` events instead of silently truncating SSE streams.
@@ -106,7 +106,7 @@ Results are captured by the live reproducible evaluation harness (`services/gate
 
 > **Per-track mean latencies (`eval_diag_report.md`):** `DIRECT_CHAT` **`2318.7 ms`**, `PERSONAL_RAG` **`4840.6 ms`**, `NEGATIVE_GROUNDING` **`3053.8 ms`**, `QUICK_WEB_SEARCH` **`6207.8 ms`**, `EXTERNAL_RESEARCH` **`28616.2 ms`**.
 >
-> **Note on `GD-06` & `GD-10`:** On that run, `GD-06` hit an upstream Gemini `saw_stop=False` truncation (since fixed in `gemini_client.py` with `_looks_truncated()` automatic fallback retry) and `GD-10` (`0.2548`) was dropped cleanly by Gateway's `RAG_MIN_RELEVANCE_SCORE=0.27` filter (while explicitly scoped `document_ids` bypass `0.27` so user-attached PDFs always reach synthesis).
+> **Note on `GD-06` & `GD-10`:** On that run, `GD-06` hit an upstream Gemini `saw_stop=False` truncation (since fixed in `gemini_client.py` with `_looks_truncated()` automatic fallback retry) and `GD-10` (`0.2548`) was dropped when the Gateway used `RAG_MIN_RELEVANCE_SCORE=0.27`. The default was subsequently changed to **`0.0`** (with an automatic bypass for explicitly scoped `document_ids`) so relevant chunks on broad unscoped queries are never dropped.
 
 ### Per-Track Breakdown & Latency Impact of Fail-Fast Streaming Timeout
 
@@ -120,7 +120,7 @@ Results are captured by the live reproducible evaluation harness (`services/gate
 | `API/SECURITY CONTRACTS` | 5 | N/A | N/A | N/A | 5/5 PASS | N/A | N/A |
 
 * **API/Security Contracts verified:** `GD-16` session rate limit (`200` + `rate_limited` event), `GD-17` HITL approval FSM (`200` edit/save, `409` discard-saved, `404` discarded Qdrant lookup), `GD-18` ingestion dedup/hash conflict (`200` dup, `409` conflict), `GD-19` `DocumentCategory` enum rejection (`422`), `GD-20` missing `X-Service-Token` (`401`) and spoofed `knowledge_scope` (`403`).
-* **Unit Test Suites:** Gateway `74 passed` (`pytest`), Flash RAG `34 passed` (`pytest`).
+* **Unit Test Suites:** Gateway `75 passed` (`pytest`), Flash RAG `34 passed` (`pytest`).
 
 ---
 
@@ -133,7 +133,7 @@ Results are captured by the live reproducible evaluation harness (`services/gate
 | **Flash RAG Backend** | Python `3.11` (Docker), FastAPI `>=0.115.0`, Uvicorn, `qdrant-client` `>=1.11.0`, `fastembed` `>=0.3.6`, `pymupdf` `>=1.24.10`, `langchain-text-splitters`, `openai` (optional fallback) |
 | **AI / Embedding Models** | Google Gemini REST API (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-4-hydrogen`, `gemini-3.8-flash`), FastEmbed ONNX (`BAAI/bge-small-en-v1.5`, 384d) + sparse encoder |
 | **Databases / Vector Store** | Supabase PostgreSQL (Auth + RLS), SQLite fallback (`personal_ai_os.db`), Qdrant (local path in dev, Qdrant Cloud in prod) |
-| **External APIs** | Tavily Search API (`SEARCH_PROVIDER=tavily`) |
+| **External APIs** | Tavily Search API (`SEARCH_PROVIDER=tavily`), Groq API (`GROQ_EVAL_MODEL=qwen/qwen3.8-27b`) |
 | **Deployment & Packaging** | Docker (`services/flash-rag/Dockerfile`, pre-cached ONNX weights, `--workers 1`), Render Blueprint (`render.yaml`), Vercel (frontend split-origin) |
 
 ---
@@ -142,6 +142,8 @@ Results are captured by the live reproducible evaluation harness (`services/gate
 
 ```text
 contextual-agent-hub/
+├── .github/workflows/ci.yml            # GitHub Actions CI (ruff, pytest, Vite build, docker build)
+├── docker-compose.yml                  # Local multi-service stack (connects to Qdrant Cloud)
 ├── render.yaml                         # Render Blueprint (Flash RAG Docker + Gateway Python)
 ├── frontend/                           # React 18 + Vite SPA
 │   ├── .env.example
@@ -158,7 +160,9 @@ contextual-agent-hub/
 │       └── styles/                     # tokens.css, global.css
 └── services/
     ├── gateway/                        # FastAPI + LangGraph API Gateway (:8000)
+    │   ├── .dockerignore
     │   ├── .env.example
+    │   ├── Dockerfile                  # Multi-stage python:3.11-slim build
     │   ├── requirements.txt
     │   ├── supabase_schema.sql         # PostgreSQL tables & RLS policies
     │   ├── backend/
@@ -168,11 +172,12 @@ contextual-agent-hub/
     │   │   ├── db/                     # supabase_client.py, session_repository.py
     │   │   ├── orchestration/          # graph.py, nodes.py, research_nodes.py, research_schemas.py, state.py, time_context.py
     │   │   ├── routers/                # chat, knowledge, rag, research, sessions
-    │   │   └── services/               # flash_rag_client, gemini_client, research_approval
+    │   │   └── services/               # flash_rag_client, gemini_client, groq_client, research_approval
     │   └── tests/                      # Unit tests + eval/ harness (run_eval.py, eval_metrics.py, golden_dataset_20.json)
     └── flash-rag/                      # FastAPI + Qdrant Hybrid RAG Service (:8001)
+        ├── .dockerignore
         ├── .env.example
-        ├── Dockerfile                  # python:3.11-slim + build-time FastEmbed ONNX cache
+        ├── Dockerfile                  # Multi-stage python:3.11-slim + cached FastEmbed ONNX model
         ├── main.py                     # App lifespan (Qdrant init + ONNX warmup)
         ├── requirements.txt
         ├── app/
@@ -201,6 +206,9 @@ Copy each `.env.example` to `.env` and fill in your credentials (never commit `.
 
 * **Gateway (`services/gateway/.env`):** `GEMINI_API_KEY`, `GEMINI_MODEL` (recommended: `gemini-3.5-flash-lite`), `GROQ_API_KEY`, `GROQ_EVAL_MODEL=qwen/qwen3.8-27b`, `MOCK_MODE=false`, `FLASH_RAG_BASE_URL=http://127.0.0.1:8001`, `FLASH_RAG_API_KEY`, `FLASH_RAG_TIMEOUT=10.0`, `RAG_MIN_RELEVANCE_SCORE=0.0`, `TAVILY_API_KEY`, `CORS_ORIGINS`, `USE_SUPABASE_DB=true`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` (or `DATABASE_URL` when `USE_SUPABASE_DB=false`).
 * **Flash RAG (`services/flash-rag/.env`):** `PORT=8001`, `HOST=127.0.0.1`, `INTERNAL_API_KEY` (must match `FLASH_RAG_API_KEY`), `QDRANT_URL` (your Qdrant Cloud HTTPS endpoint), `QDRANT_API_KEY`, `QDRANT_COLLECTION_NAME=rag_multimodal_documents`, `QDRANT_TIMEOUT=15.0`, `EMBEDDING_PROVIDER=huggingface`, `LOCAL_EMBEDDING_MODEL=BAAI/bge-small-en-v1.5`, `RERANKER_SCORE_THRESHOLD=0.25`, `RERANKER_TOP_K=6`, `MAX_UPLOAD_SIZE_MB=25`, `REQUIRE_AUTH_FOR_DOCUMENT_WRITES=true`. *(Leave `QDRANT_URL` empty only for offline/unit-test embedded storage.)*
+* **Frontend (`frontend/.env`):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, optional `VITE_API_BASE_URL` (defaults to `/api` via Vite proxy in dev), optional `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`.
+
+If using Supabase PostgreSQL, run `services/gateway/supabase_schema.sql` in the Supabase SQL Editor.
 
 ### Engineering Optimizations & Trade-offs
 * **`asyncio.to_thread` Offloading (`services/flash-rag/`):** Offloads `PyMuPDF` PDF parsing, text parsing, `fastembed` ONNX warmup, and sparse BM25 encoding off the FastAPI event loop so large ingestion jobs never stall concurrent reads.
@@ -209,9 +217,6 @@ Copy each `.env.example` to `.env` and fill in your credentials (never commit `.
 * **Streaming SSE with `_looks_truncated` Fallback:** Inspects `finishReason` and incomplete citation/markdown tails (`saw_stop=False`) to automatically fall back to the next Gemini model instead of accepting cut-off answers, paired with a `60s` circuit breaker (`3` consecutive `429`/`503` failures).
 * **Fail-Fast Qdrant Cloud Config:** Uses configurable `QDRANT_TIMEOUT=15.0s` over TLS and refuses to silently fall back to ephemeral local disk when `QDRANT_URL` is configured, preventing split-brain data loss.
 * **Groq LPU Secondary Evaluator (`Semaphore(3)`, top 6 snippets):** Offloads external research snippet scoring from Gemini to `qwen/qwen3.8-27b` with `12/12` `200 OK` (`0` `429` errors).
-* **Frontend (`frontend/.env`):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, optional `VITE_API_BASE_URL` (defaults to `/api` via Vite proxy in dev), optional `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`.
-
-If using Supabase PostgreSQL, run `services/gateway/supabase_schema.sql` in the Supabase SQL Editor.
 
 ### 2. Install & Run Services (3 Terminals)
 
@@ -299,4 +304,4 @@ python services/gateway/tests/eval/run_eval.py --report-name=eval_report.md
 2. **Non-Blocking Supabase Pre-Stream Writes:** Move `update_session_title_if_default` (and parallelize `create_message(role="user")`) off the synchronous pre-SSE path in `services/gateway/backend/routers/chat.py` to cut ~300–500 ms from fast-path TTFT.
 3. **Inline Citation Consistency on Hybrid Research:** Tighten the synthesis prompt for `EXTERNAL_RESEARCH_WITH_RAG` (`GD-15`) so `[Doc: <filename>]` citations always appear alongside web markdown links when personal chunks are used.
 4. **Cross-Encoder / Adaptive Grounding Calibration:** Evaluate a lightweight cross-encoder or query-level score calibration to reduce negative-grounding false positives (`GD-10`) without hurting multi-hop recall (`GD-07`).
-5. **Automated CI Evaluation Gate:** Run both `pytest` suites and a mocked contract test pass in GitHub Actions on every push.
+5. **Post-Migration Qdrant Cloud Benchmark:** Re-upload the 4 golden PDFs to Qdrant Cloud and record warm cloud retrieval latency in the scorecard (replacing the `[TBD]` placeholder).
