@@ -99,9 +99,10 @@ def favicon():
     return Response(status_code=204)
 
 
-FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+_MAIN_PARENTS = Path(__file__).resolve().parents
+FRONTEND_DIST = (_MAIN_PARENTS[3] / "frontend" / "dist") if len(_MAIN_PARENTS) > 3 else None
 
-if FRONTEND_DIST.exists():
+if FRONTEND_DIST and FRONTEND_DIST.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
 else:
     @app.get("/")
