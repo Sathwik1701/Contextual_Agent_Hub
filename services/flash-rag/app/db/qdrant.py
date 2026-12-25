@@ -12,25 +12,42 @@ class QdrantManager:
     @classmethod
     async def get_client(cls) -> AsyncQdrantClient:
         if cls._client is None:
-            if settings.QDRANT_URL:
+            qdrant_url = (settings.QDRANT_URL or "").strip()
+            qdrant_api_key = (settings.QDRANT_API_KEY or "").strip() or None
+            qdrant_timeout = float(getattr(settings, "QDRANT_TIMEOUT", 15.0))
+
+            if qdrant_url:
+                if "cloud.qdrant.io" in qdrant_url.lower() and not qdrant_api_key:
+                    raise RuntimeError(
+                        "QDRANT_API_KEY is required when connecting to Qdrant Cloud."
+                    )
                 try:
                     candidate_client = AsyncQdrantClient(
-                        url=settings.QDRANT_URL,
-                        api_key=settings.QDRANT_API_KEY or None,
-                        timeout=2.0,
+                        url=qdrant_url,
+                        api_key=qdrant_api_key,
+                        timeout=qdrant_timeout,
                     )
                     await candidate_client.get_collections()
                     cls._client = candidate_client
-                    logger.info("Connected to Qdrant at %s", settings.QDRANT_URL)
-                except Exception as e:
-                    logger.warning(
-                        "Failed to connect to Qdrant at %s (%s). Falling back to embedded local storage at '%s'.",
-                        settings.QDRANT_URL,
-                        e,
-                        settings.QDRANT_LOCAL_PATH,
+                    logger.info(
+                        "Connected to Qdrant at %s (timeout=%.1fs)",
+                        qdrant_url,
+                        qdrant_timeout,
                     )
-                    cls._client = AsyncQdrantClient(path=settings.QDRANT_LOCAL_PATH)
+                except Exception as e:
+                    logger.error(
+                        "Failed to connect to Qdrant at %s: %s",
+                        qdrant_url,
+                        e,
+                    )
+                    raise RuntimeError(
+                        f"Could not connect to configured Qdrant endpoint '{qdrant_url}': {e}"
+                    ) from e
             else:
+                logger.info(
+                    "QDRANT_URL not set; using embedded local Qdrant storage at '%s'.",
+                    settings.QDRANT_LOCAL_PATH,
+                )
                 cls._client = AsyncQdrantClient(path=settings.QDRANT_LOCAL_PATH)
         return cls._client
 

@@ -20,8 +20,54 @@ from backend.services.search.factory import get_search_provider
 
 logger = logging.getLogger(__name__)
 
-INTENT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen"]
-CHAT_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+INTENT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+CHAT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"]
+
+ANAPHORIC_PRONOUN_RE = re.compile(r"\b(it|its|that|this|they|their|those)\b", re.IGNORECASE)
+
+
+def _rewrite_anaphoric_query(query: str, history: Optional[List[Dict[str, str]]]) -> str:
+    """Rewrites short pronoun-only follow-up queries using the previous turn topic."""
+    if not history or not ANAPHORIC_PRONOUN_RE.search(query or ""):
+        return query
+    prior_user = next(
+        (str(m.get("content") or "").strip() for m in reversed(history) if m.get("role") == "user" and str(m.get("content") or "").strip()),
+        "",
+    )
+    if not prior_user:
+        return query
+    topic = " ".join(prior_user.split()[:14]).rstrip("?.!,")
+    return f"{query.rstrip('?.! ')} (context: {topic})"
+
+
+def _filter_and_compress_web_results(
+    query: str,
+    hits: List[Dict[str, Any]],
+    *,
+    max_items: int = 4,
+    max_snippet_chars: int = 550,
+) -> List[Dict[str, Any]]:
+    """Filters and compresses Tavily hits balancing relevance score and exact query match."""
+    if not hits:
+        return []
+    q_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", (query or "").lower())}
+
+    def _rank_score(item: Dict[str, Any]) -> float:
+        base = float(item.get("score") or 0.0)
+        if not q_tokens:
+            return base
+        hay = f"{item.get('title') or ''} {item.get('snippet') or ''}".lower()
+        overlap = sum(1 for t in q_tokens if t in hay) / len(q_tokens)
+        return 0.7 * base + 0.3 * overlap
+
+    ranked = sorted(hits, key=_rank_score, reverse=True)
+    compressed: List[Dict[str, Any]] = []
+    for item in ranked[:max_items]:
+        copy_item = dict(item)
+        snippet = sanitize_external_text(str(item.get("snippet") or ""), max_chars=max_snippet_chars)
+        copy_item["snippet"] = snippet
+        compressed.append(copy_item)
+    return compressed
 
 
 class IntentRouterDecision(BaseModel):
@@ -495,9 +541,17 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
     scoped_doc_ids = list(state.get("document_ids") or [])
     has_scoped_docs = bool(scoped_doc_ids)
     loaded_history: Optional[List[Dict[str, str]]] = None
+    history: List[Dict[str, str]] = list(state.get("chat_history") or [])
     fast_decision = _high_confidence_deterministic_route(query)
 
     route_source = "deterministic_fast"
+    min_logprob: Optional[float] = None
+    mean_logprob: Optional[float] = None
+    model_used: str = "deterministic"
+    needs_clarification = False
+    clarification_prompt: Optional[str] = None
+    threshold = float(getattr(settings, "INTENT_LOGPROB_THRESHOLD", -0.15))
+
     if fast_decision is not None:
         decision = fast_decision
     elif settings.MOCK_MODE or not settings.GEMINI_API_KEY:
@@ -505,15 +559,13 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
         decision = classify_structured_deterministic(query, document_ids=scoped_doc_ids)
     else:
         try:
-            history = state.get("chat_history")
-            if history is None and state.get("session_id"):
+            if state.get("chat_history") is None and state.get("session_id"):
                 loaded_history = await asyncio.to_thread(
                     load_recent_history,
                     state["session_id"],
                     limit=max(1, int(settings.CHAT_HISTORY_WINDOW)),
                 )
-                history = loaded_history
-            history = history or []
+                history = loaded_history or []
             history_summary = "\n".join(
                 f"{m['role'].upper()}: {m['content']}" for m in history[-4:]
             )
@@ -540,6 +592,18 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
                 '- "response_style": "concise" (quick facts/lookups), "comparison" (vs/compare), "deep_research" (deep reports), or "conversational".\n'
                 '- "search_query": concise standalone search query.\n'
                 '- "categories": subset of ["profile","resume","skills","projects","interests","research","learning_notes","general"] if needs_rag is true, else [].\n'
+                "\nFEW-SHOT EXAMPLES:\n"
+                '1) History discusses Flash RAG. Query: "What exact RRF formula or scoring constants does it use?"\n'
+                '   -> {"route_tier":"DIRECT_CHAT","needs_rag":true,"is_time_sensitive":false,"response_style":"concise","search_query":"What exact RRF formula and scoring constants does Flash RAG use?","categories":["projects","research"],"tavily_topic":"general","time_range":null}\n'
+                '2) Query: "Compare the latest Qdrant release online with the version in my Flash RAG audit."\n'
+                '   -> {"route_tier":"QUICK_WEB_SEARCH","needs_rag":true,"is_time_sensitive":true,"response_style":"comparison","search_query":"latest Qdrant release version","categories":["projects","research"],"tavily_topic":"general","time_range":"month"}\n'
+                '   (NOTE: If a live web query does NOT reference the user\'s own documents/resume/audit, set needs_rag:false.)\n'
+                '3) Scoped document_ids attached. Query: "Summarize the main security gaps."\n'
+                '   -> {"route_tier":"DIRECT_CHAT","needs_rag":true,"is_time_sensitive":false,"response_style":"concise","search_query":"Summarize the main security gaps.","categories":["research"],"tavily_topic":"general","time_range":null}\n'
+                '4) Query: "That research output you gave was too generic and poorly formatted."\n'
+                '   -> {"route_tier":"DIRECT_CHAT","needs_rag":false,"is_time_sensitive":false,"response_style":"conversational","search_query":"That research output you gave was too generic and poorly formatted.","categories":[],"tavily_topic":"general","time_range":null}\n'
+                '5) Query: "What is my blood group and passport number?"\n'
+                '   -> {"route_tier":"DIRECT_CHAT","needs_rag":true,"is_time_sensitive":false,"response_style":"concise","search_query":"What is my blood group and passport number?","categories":["profile"],"tavily_topic":"general","time_range":null}\n'
                 "Respond ONLY with strict RFC-8259 JSON using double-quoted property names."
             )
             user_content = (
@@ -547,20 +611,28 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
                 if history_summary
                 else f"Current Request: {query}"
             )
+            if has_scoped_docs:
+                user_content = f"Scoped document_ids attached: {len(scoped_doc_ids)}\n{user_content}"
 
-            parsed = await GeminiClient.generate_json(
+            structured = await GeminiClient.generate_json_with_logprobs(
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_content},
                 ],
                 models=INTENT_MODELS,
-                temperature=0.1,
+                temperature=0.0,
                 max_output_tokens=2048,
                 timeout=10.0,
                 thinking_budget=0,
+                response_logprobs=True,
+                logprobs=5,
             )
 
-            if isinstance(parsed, dict):
+            if structured is not None and isinstance(structured.data, dict):
+                parsed = dict(structured.data)
+                min_logprob = structured.min_logprob
+                mean_logprob = structured.mean_logprob
+                model_used = structured.model_used or model_used
                 if isinstance(parsed.get("categories"), list):
                     parsed["categories"] = [
                         str(c) for c in parsed["categories"] if str(c) in ALLOWED_CATEGORIES
@@ -569,6 +641,35 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
                     parsed["search_query"] = query
                 decision = IntentRouterDecision.model_validate(parsed)
                 route_source = "llm"
+
+                # Log-prob confidence gate (min_logprob < -0.15)
+                if min_logprob is not None and min_logprob < threshold:
+                    logger.warning(
+                        "[ROUTE LOW CONFIDENCE] model=%s min_lp=%.4f mean_lp=%s route_tier=%s needs_rag=%s",
+                        model_used,
+                        min_logprob,
+                        mean_logprob,
+                        decision.route_tier,
+                        decision.needs_rag,
+                    )
+                    if not decision.needs_rag and (history or ANAPHORIC_PRONOUN_RE.search(query)):
+                        decision.needs_rag = True
+                        decision.search_query = _rewrite_anaphoric_query(query, history)
+                        if not decision.categories:
+                            decision.categories = _infer_categories_heuristic(query)
+                        route_source = "llm_low_lp_rag_promoted"
+                    else:
+                        det_check = classify_structured_deterministic(query, document_ids=scoped_doc_ids)
+                        if det_check.route_tier != decision.route_tier:
+                            decision = det_check
+                            route_source = "llm_low_lp_det_escalated"
+                        elif min_logprob < -0.35 and len(query.split()) <= 5 and not has_scoped_docs:
+                            needs_clarification = True
+                            clarification_prompt = (
+                                f'Did you mean for me to answer "{query}" from your uploaded documents, '
+                                "or look up live information on the web?"
+                            )
+                            route_source = "llm_low_lp_clarify"
             else:
                 route_source = "llm_exhausted_fallback"
                 decision = classify_structured_deterministic(query, document_ids=scoped_doc_ids)
@@ -577,6 +678,7 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
             route_source = "llm_exception_fallback"
             decision = classify_structured_deterministic(query, document_ids=scoped_doc_ids)
 
+    # BUG-01: Personal-doc signals set needs_rag=True WITHOUT mutating route away from QUICK_WEB_SEARCH/EXTERNAL_RESEARCH
     if decision.route_tier == "EXTERNAL_RESEARCH" and _has_personal_doc_reference(query):
         decision.needs_rag = True
         if not decision.categories:
@@ -601,6 +703,33 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
             if not decision.categories:
                 decision.categories = _infer_categories_heuristic(query)
 
+    # NOTE 1 / GD-08: Anaphoric follow-up guard when prior assistant history exists and router had low confidence
+    has_prior_turn = any(m.get("role") == "assistant" for m in (history or []))
+    if (
+        not decision.needs_rag
+        and decision.route_tier == "DIRECT_CHAT"
+        and has_prior_turn
+        and len(query.split()) <= 16
+        and ANAPHORIC_PRONOUN_RE.search(query)
+        and not META_FEEDBACK_RE.search(query)
+        and (min_logprob is None or min_logprob < threshold)
+        and route_source != "deterministic_fast"
+    ):
+        decision.needs_rag = True
+        decision.search_query = _rewrite_anaphoric_query(query, history)
+
+    # Pure live web guard: never attach unnecessary personal RAG to standalone QUICK_WEB_SEARCH
+    if (
+        decision.route_tier == "QUICK_WEB_SEARCH"
+        and decision.needs_rag
+        and not has_scoped_docs
+        and not _has_personal_doc_reference(query)
+        and not (history and ANAPHORIC_PRONOUN_RE.search(query))
+    ):
+        decision.needs_rag = False
+        decision.categories = []
+
+    # BUG-04: Scoped document_ids ALWAYS force needs_rag=True after LLM router call
     if has_scoped_docs and not is_fast_chitchat(query):
         decision.needs_rag = True
 
@@ -608,11 +737,15 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
     timings = dict(state.get("timings_ms") or {})
     timings["intent_ms"] = round((time.perf_counter() - t0) * 1000, 2)
     logger.info(
-        "[ROUTE] source=%s route_tier=%s route=%s needs_rag=%s categories=%s scoped_docs=%d intent_ms=%.1f",
+        "[ROUTE] source=%s model=%s min_lp=%s mean_lp=%s route_tier=%s route=%s needs_rag=%s clarify=%s categories=%s scoped_docs=%d intent_ms=%.1f",
         route_source,
+        model_used,
+        min_logprob,
+        mean_logprob,
         decision.route_tier,
         route,
         decision.needs_rag,
+        needs_clarification,
         decision.categories if decision.needs_rag else [],
         len(scoped_doc_ids),
         timings["intent_ms"],
@@ -624,6 +757,9 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
         "route_tier": decision.route_tier,
         "needs_rag": decision.needs_rag,
         "is_time_sensitive": decision.is_time_sensitive,
+        "router_model_used": model_used,
+        "router_min_logprob": min_logprob,
+        "router_mean_logprob": mean_logprob,
     })
     out: Dict[str, Any] = {
         "route_tier": decision.route_tier,
@@ -635,6 +771,11 @@ async def intent_router_node(state: OrchestratorState) -> Dict[str, Any]:
         "time_range": decision.time_range,
         "search_query": (decision.search_query or query).strip() or query,
         "categories": decision.categories if decision.needs_rag else [],
+        "router_min_logprob": min_logprob,
+        "router_mean_logprob": mean_logprob,
+        "router_model_used": model_used,
+        "needs_clarification": needs_clarification,
+        "clarification_prompt": clarification_prompt,
         "timings_ms": timings,
     }
     if loaded_history is not None:
@@ -696,10 +837,33 @@ async def retrieve_personal_knowledge_node(state: OrchestratorState) -> Dict[str
 
     timings = dict(state.get("timings_ms") or {})
     timings["rag_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+    raw_chunks = list(result.chunks or [])
+    raw_citations = list(result.citations or [])
+    # Never drop chunks from explicitly scoped document_ids selected by the user
+    min_rel_score = 0.0 if doc_ids else float(getattr(settings, "RAG_MIN_RELEVANCE_SCORE", 0.0))
+    max_score = max(
+        (float(ch.get("relevance_score") or 0.0) for ch in raw_chunks),
+        default=0.0,
+    )
+    kept_chunks = [
+        ch for ch in raw_chunks
+        if float(ch.get("relevance_score") or 0.0) >= min_rel_score
+    ]
+    dropped_count = len(raw_chunks) - len(kept_chunks)
+    kept_ids = {str(ch.get("chunk_id")) for ch in kept_chunks if ch.get("chunk_id") is not None}
+    kept_citations = (
+        [c for c in raw_citations if str(c.get("chunk_id")) in kept_ids]
+        if kept_chunks and raw_citations
+        else ([] if not kept_chunks else raw_citations)
+    )
+
     logger.info(
-        "[RAG] ok=%s chunks=%d scoped_docs=%d categories=%s unavailable=%s rag_ms=%.1f",
+        "[RAG] ok=%s chunks=%d dropped=%d max_score=%.4f min_score=%.2f scoped_docs=%d categories=%s unavailable=%s rag_ms=%.1f",
         result.ok,
-        len(result.chunks),
+        len(kept_chunks),
+        dropped_count,
+        max_score,
+        min_rel_score,
         len(doc_ids),
         effective_categories,
         result.unavailable,
@@ -728,11 +892,11 @@ async def retrieve_personal_knowledge_node(state: OrchestratorState) -> Dict[str
         "type": "workflow_step",
         "node": "retrieve_personal_knowledge",
         "stage": "retrieved",
-        "count": len(result.chunks),
+        "count": len(kept_chunks),
     })
     return {
-        "retrieved_chunks": result.chunks,
-        "citations": result.citations,
+        "retrieved_chunks": kept_chunks,
+        "citations": kept_citations,
         "rag_error": None,
         "rag_unavailable": False,
         "rag_auth_error": False,
@@ -928,20 +1092,45 @@ async def quick_web_search_node(state: OrchestratorState) -> Dict[str, Any]:
     if state.get("needs_rag"):
         tasks.append(retrieve_personal_knowledge_node(state))
 
-    results = await asyncio.gather(*tasks, return_exceptions=False)
-    search_resp = results[0]
-    hist_update = results[1]
-    rag_update = results[2] if len(results) > 2 else {}
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    raw_search_res = results[0]
+    raw_hist_res = results[1]
+    raw_rag_res = results[2] if len(results) > 2 else {}
 
-    hits = [item.model_dump() for item in search_resp.results] if search_resp.ok else []
-    search_err = None if search_resp.ok else (search_resp.error or "Quick web search failed.")
+    partial_warnings: List[str] = []
+    if isinstance(raw_search_res, Exception):
+        hits = []
+        search_err = f"Web search error: {type(raw_search_res).__name__}: {raw_search_res}"
+        search_ok = False
+    else:
+        search_ok = bool(raw_search_res.ok)
+        raw_hits = [item.model_dump() for item in raw_search_res.results] if search_ok else []
+        hits = _filter_and_compress_web_results(query, raw_hits, max_items=4, max_snippet_chars=550)
+        search_err = None if search_ok else (raw_search_res.error or "Quick web search failed.")
+
+    hist_update = {} if isinstance(raw_hist_res, Exception) else (raw_hist_res or {})
+    if isinstance(raw_rag_res, Exception):
+        rag_update = {
+            "retrieved_chunks": [],
+            "citations": [],
+            "rag_error": f"Personal knowledge retrieval error: {type(raw_rag_res).__name__}: {raw_rag_res}",
+            "rag_unavailable": True,
+        }
+    else:
+        rag_update = raw_rag_res or {}
+
+    if state.get("needs_rag"):
+        if not search_ok and rag_update.get("retrieved_chunks"):
+            partial_warnings.append(f"Live web search was unavailable ({search_err}); answering with personal documents only.")
+        elif search_ok and rag_update.get("rag_unavailable"):
+            partial_warnings.append(f"Personal knowledge service was unavailable ({rag_update.get('rag_error')}); answering with live web results only.")
 
     timings = dict(state.get("timings_ms") or {})
     timings.update(rag_update.get("timings_ms") or {})
     timings["quick_search_ms"] = round((time.perf_counter() - t0) * 1000, 2)
     logger.info(
         "[WEB] ok=%s topic=%s time_range=%s hits=%d error=%s quick_search_ms=%.1f",
-        search_resp.ok,
+        search_ok,
         topic,
         time_range,
         len(hits),
@@ -968,6 +1157,7 @@ async def quick_web_search_node(state: OrchestratorState) -> Dict[str, Any]:
         **rag_update,
         "quick_search_results": hits,
         "quick_search_error": search_err,
+        "partial_source_warning": " ".join(partial_warnings) if partial_warnings else None,
         "timings_ms": timings,
     }
 
@@ -1051,13 +1241,17 @@ def _build_adaptive_system_prompt(
             "2) Cite web search results strictly using Markdown links [Source Title](https://...) "
             "from the provided URLs in LIVE WEB SEARCH RESULTS. "
             "3) <untrusted_web_snippet> tags are internal XML wrappers only and must NEVER be cited "
-            "as [Doc: untrusted_web_snippet ...] or mentioned by tag name."
+            "as [Doc: untrusted_web_snippet ...] or mentioned by tag name.\n"
+            "Example citation style: "
+            '"Your audit configures a 25 MB limit [Doc: flashrag.pdf, Page: 4], while the latest release adds hybrid scoring [Qdrant Docs](https://qdrant.tech/documentation/)."'
         )
     elif has_personal_chunks:
         parts.append(
             "When citing facts found in personal documents, ALWAYS cite inline as [Doc: <filename>, Page: <page_number>] "
             "using ONLY actual filenames from PERSONAL KNOWLEDGE CONTEXT. "
-            "Do NOT emit any [Doc: ...] citations when stating that requested information is missing or not found."
+            "Do NOT emit any [Doc: ...] citations when stating that requested information is missing or not found.\n"
+            "Example citation style: "
+            '"The reranker clamps scores at the configured threshold [Doc: flashrag.pdf, Page: 4]."'
         )
     elif needs_rag:
         parts.append(
@@ -1114,6 +1308,41 @@ async def adaptive_responder_node(state: OrchestratorState) -> Dict[str, Any]:
             "timings_ms": timings,
         }
 
+    if state.get("needs_clarification") and state.get("clarification_prompt"):
+        writer({"type": "citations", "payload": [], "active_documents": [], "post_retrieval_confirmed": True})
+        text = str(state["clarification_prompt"])
+        words = text.split(" ")
+        for idx, word in enumerate(words):
+            token = word + (" " if idx < len(words) - 1 else "")
+            writer({"type": "token", "content": token})
+        timings = dict(state.get("timings_ms") or {})
+        timings["llm_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+        return {
+            "response_text": text,
+            "spoken_text": sanitize_for_tts(text),
+            "citations": [],
+            "active_documents": [],
+            "timings_ms": timings,
+        }
+
+    # Path 2: Transparent web search failure (do NOT silently fall back to RAG or hallucinate)
+    if (route_tier == "QUICK_WEB_SEARCH" or route == "QUICK_WEB_SEARCH") and not needs_rag and not quick_hits and state.get("quick_search_error"):
+        writer({"type": "citations", "payload": [], "active_documents": [], "post_retrieval_confirmed": True})
+        text = f"Web search could not be completed: {state['quick_search_error']}"
+        words = text.split(" ")
+        for idx, word in enumerate(words):
+            token = word + (" " if idx < len(words) - 1 else "")
+            writer({"type": "token", "content": token})
+        timings = dict(state.get("timings_ms") or {})
+        timings["llm_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+        return {
+            "response_text": text,
+            "spoken_text": sanitize_for_tts(text),
+            "citations": [],
+            "active_documents": [],
+            "timings_ms": timings,
+        }
+
     if state.get("rag_unavailable") and not quick_hits:
         writer({"type": "citations", "payload": [], "active_documents": [], "post_retrieval_confirmed": True})
         text = _mock_or_fallback_reply(state)
@@ -1151,7 +1380,11 @@ async def adaptive_responder_node(state: OrchestratorState) -> Dict[str, Any]:
         }
 
     used_chunks = chunks if (needs_rag and chunks) else []
-    context_block = _build_context_block(used_chunks)
+    total_chunk_chars = sum(len(str(c.get("text") or "")) for c in used_chunks)
+    if len(used_chunks) > 4 or total_chunk_chars > settings.MAX_RAG_CONTEXT_CHARS:
+        context_block = await asyncio.to_thread(_build_context_block, used_chunks)
+    else:
+        context_block = _build_context_block(used_chunks)
     web_block = _build_quick_web_block(quick_hits)
     confirmed_citations, active_documents = _build_confirmed_handoff(
         used_chunks, state.get("citations") or []
@@ -1164,6 +1397,10 @@ async def adaptive_responder_node(state: OrchestratorState) -> Dict[str, Any]:
     })
 
     full_chunks: List[str] = []
+    if state.get("partial_source_warning"):
+        warn_prefix = f"*{state['partial_source_warning']}*\n\n"
+        full_chunks.append(warn_prefix)
+        writer({"type": "token", "content": warn_prefix})
 
     if settings.MOCK_MODE or not settings.GEMINI_API_KEY:
         mock_reply = _mock_or_fallback_reply(state)

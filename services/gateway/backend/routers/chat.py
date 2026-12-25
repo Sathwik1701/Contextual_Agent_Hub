@@ -121,8 +121,14 @@ async def send_chat_message(
             except asyncio.CancelledError:
                 raise
             except GeminiStreamError as exc:
-                logger.warning("Mid-stream Gemini interruption for session_id=%s: %s", session.id, exc)
-                yield f"data: {json.dumps({'type': 'error', 'message': str(exc)})}\n\n"
+                logger.warning(
+                    "Mid-stream Gemini interruption for session_id=%s (partial_chars=%d, retryable=%s): %s",
+                    session.id,
+                    exc.partial_chars,
+                    exc.retryable,
+                    exc,
+                )
+                yield f"data: {json.dumps({'type': 'error', 'message': str(exc), 'retryable': exc.retryable, 'partial_chars': exc.partial_chars})}\n\n"
             except Exception:
                 logger.exception("Unexpected error during SSE chat stream for session_id=%s", session.id)
                 yield f"data: {json.dumps({'type': 'error', 'message': 'An internal error occurred while generating the response.'})}\n\n"

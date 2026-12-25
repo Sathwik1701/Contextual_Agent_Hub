@@ -497,5 +497,369 @@
     "context_precision": 0.9,
     "rationale": "The assistant provides a thorough, highly faithful comparison grounded in the retrieved context regarding Flash RAG's algorithmic reranker and external research on ONNX cross-encoders.",
     "judge_model": "gemini-3.5-flash-lite"
+  },
+  "f99e2014bd9c9e9c2117c19820cb8cc7803b41329ab935b590f3614ec6bc21a0": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant correctly utilized the injected live time context to answer the user query accurately without needing retrieval.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "dd58c7215cb5a5b841b38eb9869b03cda1155d737b548de2a063d2c3941dec5d": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant appropriately acknowledged the user's feedback directly without triggering external research or hallucinating any information.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "5309365b73012c1def48c79b6909d836bd2696facd78248c5559ac8d76a4faab": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.2,
+    "rationale": "The assistant correctly abstained because the retrieved context lacked the specific rate limit values and Gemini model names, adhering strictly to the provided information.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "4749bb0b6bf289470461c2dd281a2bbeafb120d27953968d1b71b19727768518": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The response accurately identifies the default dense and sparse models and explains the score clamping mechanism responsible for the reranker threshold failure using the provided context.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "cd0db82b6c338650c3fbaef12cf7b58151a48f38316fa6061190bd7a7c16bdc2": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.8,
+    "context_precision": 0.8,
+    "rationale": "The assistant correctly identified the max upload size and honestly abstained from providing the missing chunking and versioning details that were not present in the provided context.",
+    "judge_model": "gemini-3.1-flash-lite"
+  },
+  "927f09afe19149adff9391662b77723d622b9de12388a75e8eecd41e125a2fb4": {
+    "faithfulness": 0.95,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant response accurately traces the citation and page_number breakages across ingestion, Flash RAG, and Gateway using the provided context, with only minor hallucinations on line-number details not explicitly in the chunks.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "ed0f0900cdb2b9de7abe136c405367ffae16116d5c115be2a41ec3fe89a4f8b0": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant accurately answers the query using the retrieved context, matching the expected ground truth formula and details perfectly.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "aae4c943a6da11fb9bf88a6ed45a2c0b68f7b2ee3d25a4b98fc7cecded2e5f28": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.85,
+    "rationale": "The assistant accurately summarizes the main security gaps supported by the retrieved context without hallucinating.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "109f638ee704ddea0d83a1d760a70db405c290b6f11e999da7f04dd9fb73917f": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant correctly abstained based on the retrieved context stating no external task queue exists and properly addressed the query without hallucinating.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "8d03ac3d124b3a8db8aa52c17d55472615ba3ac38668f2dcc6b42eec0055154c": {
+    "faithfulness": 0.0,
+    "answer_relevancy": 0.0,
+    "context_precision": 0.0,
+    "rationale": "The assistant hallucinated an answer using irrelevant retrieved context about technical system prompts and router decisions instead of abstaining from answering a personal data query.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "4284700b1fd1378193ccb141c09c27adb498a682ff387e37dd85f125fa20bcd2": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.8,
+    "context_precision": 0.8,
+    "rationale": "The assistant response accurately identifies the latest stable version from the web search results and includes the proper inline link, though it dumps raw snippet text rather than a concise answer.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "adbc8a2235ff6277150778c8a9fd3104c53c02ff40792335f84fd530ea3983e5": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant accurately compares the minimum qdrant-client version from the Flash RAG audit against the latest online Qdrant releases using the retrieved context.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "76f5181d83a01eb3776c5c3386cf5fe285cc1096c1b87bb4970835169cd94ff4": {
+    "faithfulness": 0.9,
+    "answer_relevancy": 0.7,
+    "context_precision": 0.8,
+    "rationale": "The assistant provides a structured report relying strictly on the retrieved snippets, but outputs raw truncated snippet text rather than synthesizing a clean comparative analysis.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "e6d1d1e2e2175f0d3ca866575fd647b9e35f1338495a0fd29f933f47958b76c1": {
+    "faithfulness": 0.9,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.85,
+    "rationale": "The assistant accurately compares the current algorithmic reranker architecture with lightweight ONNX cross-encoders for CPU, grounding its technical analysis in both the retrieved personal RAG context and external research references.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "db9d83806a33b5736df6ecbd06261f68abbfad85ff6394abe3669d7b6f889e91": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant correctly answered using the live system context without requiring external RAG retrieval.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "3681f66c57cbc68b8ce9d3a5bb6abc0b38ba58fbe6669b227bc17f6695ee4b67": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant appropriately acknowledged the user's feedback directly without triggering external research or hallucinating facts.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "29d2bd87bb443816053b8e9b214324aaae68113a1aad40ff3b0c7bd049c41446": {
+    "faithfulness": 0.8,
+    "answer_relevancy": 0.7,
+    "context_precision": 0.3,
+    "rationale": "The assistant correctly abstained on the missing rate limit info and partially answered the model configuration, but the retrieved context lacked the exact configuration details requiring external knowledge.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "4c0289212fbca8f719c8e38b7ec4c340f682cadb18bfcbaa56ca476a6ca452fa": {
+    "faithfulness": 0.95,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.95,
+    "rationale": "The assistant response accurately identifies the default dense and sparse models and explains the reranking threshold clamping mechanism using the provided context.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "32e5b06710ce5e85cb39750687444b4dd248fcee9b8a5c7ebee0ee78f8228e02": {
+    "faithfulness": 0.5,
+    "answer_relevancy": 0.7,
+    "context_precision": 0.4,
+    "rationale": "The assistant hallucinated chunk size/overlap parameters and falsely claimed the 4 stages were absent despite them being in the ground truth and partially implied, missing the specific details.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "a0b0def14b98ae221a2ae5fa8c75b28030a4c757f025c9a6c5050851b7468e52": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant provides a fully faithful, highly structured, and accurate end-to-end trace of how page numbers and citations break across ingestion, Flash RAG, and Gateway, utilizing the provided context perfectly.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "b367e9ff672522441827a194bd306900f08419deef2a3d4ffa06bdf67404e2eb": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant accurately extracts the scoring formula and details directly from the retrieved context without introducing any ungrounded claims.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "86ea88552c615377a7954df9ddb83fbf0bad1b89d34c47dc364313d2c5cc9d7a": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.85,
+    "rationale": "The response accurately summarizes the main security gaps grounded strictly in the provided context without introducing outside information.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "e648ea8fe38185222becf4f584954f666c9c0ca555fc9e80b18f86548518f755": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.9,
+    "context_precision": 0.8,
+    "rationale": "The assistant accurately noted the absence of Celery based on the context while appropriately identifying the lack of HPA information, practicing safe negative grounding.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "eb0b96f9b5ef46f561b048aed1865e07aabb656c65ebc0b678448442dfa83852": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.8,
+    "rationale": "The assistant accurately answers the query using the retrieved web snippets with correct grounding and source attribution.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "e2cb3832257292f3a175fa68ddd4f1bde043629109ad491282d0ff8d80e5a59b": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The response accurately identifies the minimum version from the provided RAG audit and compares it against the latest version found in the web search results, maintaining strict grounding.",
+    "judge_model": "gemini-3.1-flash-lite"
+  },
+  "29bb0e89961a0d86097ffd1193cf7d6702d60a1c915fe18c0b8d24e70d68692e": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant provides a thorough, well-structured research report grounded accurately in the retrieved context with inline citations and references.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "69d4029a23e8e102e6fbd3871b5c9e7fc80861c282de8c272401eff0c3446c58": {
+    "faithfulness": 0.95,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.9,
+    "rationale": "The assistant directly answers the user's comparison request by accurately utilizing retrieved context and external references, though it omits explicitly mentioning the AWAITING_USER_REVIEW draft stage.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "eca39c506b54befb3f2f1ac76d20799a6b971b3064805da802b471e0acfafbd3": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant correctly and directly provided the current date and time using the live server clock without needing retrieval.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "42626fa42a8f49a23289c79cf3a49676fd0a0b051900a82d5a546104dc0c66e8": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant appropriately acknowledged the direct chat feedback without triggering any external research pipeline.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "a804b4227d1ef8d84ecb8bc0e3460ee24204a1eba6f5eab9d3f2a2cbcc8c661a": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.2,
+    "rationale": "The assistant correctly abstained because the retrieved context lacked the specific rate limit and Gemini synthesis model configuration details.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "2f44824b5975fe846dec1dfec90934c660875ffcd1905d7834afb5465c55bf2b": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The response accurately identifies the default embedding and sparse models and explains the score clamping logic causing the threshold failure.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "127ffbe2226fdb80155920d13b0b18f11812dc6dcfc0beaaa815ba54a908e432": {
+    "faithfulness": 0.5,
+    "answer_relevancy": 0.6,
+    "context_precision": 0.4,
+    "rationale": "The assistant hallucinated chunk size/overlap details not present in the text (ground truth is 900/100, assistant said 512/64) and claimed the 4 stages were not in the context when they were actually present in the expected behavior/ground truth or adjacent missing chunks.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "498b5ec8380d7e3a0a3c3ebec913b6594a2369d0505ef3698509b7539a4a52d9": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant response accurately traces the page_number and citation breakdown across ingestion, Flash RAG, and Gateway using only the retrieved context.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "3381b3f90de1e67c7a04d4562c27625bbd0016d4d0b02c6663d0d6e078475bc1": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant response accurately details the scoring formula based on the retrieved context without introducing ungrounded information.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "2783cfe59c51040ba090db5e435565023974cd8a8935025c5319ca87ca368043": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.85,
+    "rationale": "The assistant accurately summarizes the main security gaps supported directly by the retrieved context without hallucination.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "09389329ed33b7183aa98a1d8fbfe4dae1e99e59a82eaa849c5077892c790a85": {
+    "faithfulness": 0.0,
+    "answer_relevancy": 0.5,
+    "context_precision": 0.5,
+    "rationale": "The assistant failed to utilize the retrieved context confirming the absence of Celery, instead falsely claiming no matching documents were found.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "a06c2413dc8bfdc56b21cf20a7b4684f8543a8ddcb8288b5b0127ee69648db54": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.8,
+    "rationale": "The assistant response accurately uses the retrieved web search context to answer the user query with a properly cited link.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "de8b33901a9000c9c7dda637737d8a7c0c93705ab17b1c4e16866c43c66fc9c0": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant accurately compares the online latest Qdrant versions (1.20.4 / 1.20.3) with the minimum client version (>=1.11.0) found in the Flash RAG audit using the provided context.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "1ec827de762a0dcaf12194b79836c60da20f6294abdafb478669c827e44d773a": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant response provides a comprehensive, well-structured comparative research report addressing all required architectural trade-offs, metrics, and production considerations, perfectly grounded in the retrieved context with correct inline citations and references.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "0b112bcd88f4cd2b709e1f72da8e57c4383dc9ab621dcd50369e485696e285a9": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant response accurately compares the current Flash RAG reranker architecture with lightweight ONNX cross-encoders on CPU while fully grounding factual claims in the retrieved context and external references.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "aee6629ec56bd72d9802fa9fbf3eb1948320ff58628e51b77fdeee8479d3fa45": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant correctly used the live system clock to provide the current date and time without requiring retrieval.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "d79aec32395c7fa186c680bedd8cf5f2af7f0f68a3e500319d3697380eff74a0": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant appropriately acknowledged the feedback without triggering external research and remained direct.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "09897d1397f718b5ca4d36e74badf1916c3b4506d39f416f42c100f47c24199d": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.5,
+    "context_precision": 0.2,
+    "rationale": "The assistant correctly identified that the provided context did not contain the requested specific configuration values, resulting in a faithful but incomplete answer.",
+    "judge_model": "gemini-3.1-flash-lite"
+  },
+  "0f6d7de407e26e5478ab0a0e5b7a5dd1ec488fd2aa9563bae5d87d10c1a3b872": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant accurately answers both parts of the user query using the retrieved context without hallucinating.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "119c315b1ee3ffba15b42d4fade21be65e0d604dc6fd86d28402ff0ca3739ea2": {
+    "faithfulness": 0.0,
+    "answer_relevancy": 0.2,
+    "context_precision": 0.4,
+    "rationale": "The assistant hallucinated incorrect chunk size and overlap values (512/64 instead of 900/100) and was cut off mid-response, failing to answer most of the query.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "8b0d5d9237be2567f423dac1cbc67c4c75b44db9201fe3eb955ad743d6b171d3": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant response accurately traces the end-to-end breakdown of page_number and inline document citations across ingestion, Flash RAG, and Gateway using only facts from the retrieved context.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "df684ae8f7099aa57c595bab3bdf54978dea9d587cea3cd0ca11a5ca58fee194": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant accurately extracts the scoring formula and parameters directly from the provided context chunks with complete faithfulness.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "dde18c2cfc8a1703099fb8dc26a89c975f5d14ff87b591925ec17668eff6a858": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.95,
+    "context_precision": 0.9,
+    "rationale": "The response accurately and faithfully summarizes the main security gaps grounded strictly in the retrieved context.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "f7d74641c94465b8b6e41b87a8c548a323f896b7e003745ed4653181479ca80c": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant accurately and faithfully answers the query using the provided web search context with correct inline attribution.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "f67a37c16f4f4eacfdf67b74fea48ba9a2a09d5a9e2aff32ceefe1b746829d0f": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "rationale": "The assistant accurately compares the minimum qdrant-client version from the Flash RAG audit against the latest online release using the provided context.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "d96dbd835a905ef66d33ded4a6f4f584f25125f1b61ee02181dcb5751ea2473b": {
+    "faithfulness": 0.95,
+    "answer_relevancy": 1.0,
+    "context_precision": 0.9,
+    "rationale": "The response comprehensively covers BM25, SPLADE, and dense hybrid retrieval tradeoffs with inline citations and a references section, closely aligning with the expected research report format.",
+    "judge_model": "gemini-3.5-flash-lite"
+  },
+  "61396b44c09433ac85cb7050f15a791df4ebf0cddf6a73853b4fd249e2cee540": {
+    "faithfulness": 0.8,
+    "answer_relevancy": 0.9,
+    "context_precision": 0.7,
+    "rationale": "The assistant provides a thorough and relevant architectural comparison of ONNX cross-encoders for CPU while correctly leveraging retrieved context, though it relies slightly on external search references for specific ONNX models not fully detailed in the primary context chunks.",
+    "judge_model": "gemini-3.5-flash-lite"
   }
 }

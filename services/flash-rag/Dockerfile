@@ -1,36 +1,46 @@
 # ==============================================================================
-# Production Dockerfile for Multimodal Hybrid RAG API
-# Optimized for Render Web Services & Google Cloud Run
+# Multi-stage production Dockerfile for Flash RAG Hybrid Search Microservice
+# Memory-conscious for Render (512 MB–1 GB instances): pre-caches ONNX model,
+# runs a single Uvicorn worker, binds dynamically to $PORT.
 # ==============================================================================
 
-FROM python:3.11-slim
+FROM python:3.11-slim AS builder
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    FASTEMBED_CACHE_PATH=/opt/fastembed_cache
+
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --prefix=/install --no-cache-dir -r requirements.txt
+
+# Pre-download & cache BAAI/bge-small-en-v1.5 ONNX weights at build time
+RUN PYTHONPATH=/install/lib/python3.11/site-packages \
+    python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-small-en-v1.5', cache_dir='/opt/fastembed_cache')"
+
+FROM python:3.11-slim AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PORT=8000
+    FASTEMBED_CACHE_PATH=/opt/fastembed_cache \
+    PORT=8001
 
 WORKDIR /app
 
-# Install system dependencies required for layout analysis & native build tools
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install python dependencies first (cached layer)
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY --from=builder /install /usr/local
+COPY --from=builder /opt/fastembed_cache /opt/fastembed_cache
+COPY main.py ./
+COPY app ./app
 
-# Pre-cache local ONNX embedding weights at image build time
-# (Eliminates runtime cold-start download delay on Render)
-RUN python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-small-en-v1.5')"
+EXPOSE 8001
 
-# Copy application code
-COPY . .
-
-# Expose port (Render automatically maps $PORT)
-EXPOSE 8000
-
-# Start Uvicorn server with production keep-alive settings for SSE streaming
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --timeout-keep-alive 65"]
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8001} --workers 1 --timeout-keep-alive 65"]

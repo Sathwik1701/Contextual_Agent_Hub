@@ -27,6 +27,7 @@ from backend.orchestration.research_schemas import (
 from backend.orchestration.state import OrchestratorState
 from backend.orchestration.time_context import build_live_time_context
 from backend.services.gemini_client import GeminiClient
+from backend.services.groq_client import GroqClient
 from backend.services.search.base import canonicalize_url, invoke_search_provider, sanitize_external_text
 from backend.services.search.extractor import SafePageExtractor, clean_extracted_text
 from backend.services.search.factory import get_search_provider
@@ -434,31 +435,45 @@ async def execute_external_search_node(state: OrchestratorState) -> Dict[str, An
     }
 
 
+def _snippet_query_match_score(query: str, hit: Dict[str, Any]) -> float:
+    """Balances Tavily relevance score with exact query term overlap."""
+    base = float(hit.get("score", 0.0) or 0.0)
+    q_tokens = {t for t in re.findall(r"[a-z0-9]{3,}", (query or "").lower())}
+    if not q_tokens:
+        return base
+    haystack = f"{hit.get('title') or ''} {hit.get('snippet') or ''}".lower()
+    overlap = sum(1 for t in q_tokens if t in haystack) / len(q_tokens)
+    return round(0.7 * base + 0.3 * overlap, 4)
+
+
 async def extract_source_content_node(state: OrchestratorState) -> Dict[str, Any]:
     if state.get("research_rate_limited") or state.get("research_failed"):
         return {"extracted_pages": {}}
 
     writer = get_stream_writer()
     t0 = time.perf_counter()
+    query = (state.get("normalized_query") or state.get("user_query") or "").strip()
     raw_hits = state.get("raw_search_results") or []
 
-    # Deduplicate by canonical_url before shortlisting for page extraction
+    # Deduplicate by canonical_url before shortlisting
     best_by_url: Dict[str, Dict[str, Any]] = {}
     for hit in raw_hits:
         canon = hit.get("canonical_url") or canonicalize_url(hit.get("url", ""))
         if not canon:
             continue
-        if canon not in best_by_url or float(hit.get("score", 0.0)) > float(best_by_url[canon].get("score", 0.0)):
+        if canon not in best_by_url or _snippet_query_match_score(query, hit) > _snippet_query_match_score(query, best_by_url[canon]):
             best_by_url[canon] = hit
 
-    shortlist = sorted(best_by_url.values(), key=lambda x: float(x.get("score", 0.0)), reverse=True)[
-        : int(settings.RESEARCH_MAX_EXTRACTED_PAGES)
-    ]
+    shortlist = sorted(
+        best_by_url.values(),
+        key=lambda x: _snippet_query_match_score(query, x),
+        reverse=True,
+    )[: int(settings.RESEARCH_MAX_EXTRACTED_PAGES)]
 
     writer({
         "type": "research_progress",
         "stage": "extracting",
-        "message": f"Extracting content from {len(shortlist)} shortlisted public sources...",
+        "message": f"Selecting high-importance snippets from {len(shortlist)} public sources...",
         "completed_queries": 0,
         "total_queries": len(shortlist),
     })
@@ -469,13 +484,21 @@ async def extract_source_content_node(state: OrchestratorState) -> Dict[str, Any
 
     async def _fetch_one(item: Dict[str, Any]):
         canon = item.get("canonical_url") or canonicalize_url(item.get("url", ""))
-        # If provider already supplied raw_content, strip any boilerplate chrome/menus
+        # Prefer Tavily-provided raw_content or rich snippets to skip costly full-page HTML scraping
         if item.get("raw_content"):
-            cleaned_raw = clean_extracted_text(str(item["raw_content"]), max_chars=4000)
+            cleaned_raw = clean_extracted_text(str(item["raw_content"]), max_chars=2400)
             return canon, {
                 "content_depth": "full_extracted" if cleaned_raw else "snippet_only",
                 "extraction_status": "extracted" if cleaned_raw else "snippet_fallback",
                 "extracted_text": cleaned_raw,
+                "error": None,
+            }
+        cleaned_snippet = clean_extracted_text(str(item.get("snippet") or ""), max_chars=1500)
+        if len(cleaned_snippet) >= 120:
+            return canon, {
+                "content_depth": "snippet_only",
+                "extraction_status": "snippet_fallback",
+                "extracted_text": cleaned_snippet,
                 "error": None,
             }
         async with sem:
@@ -514,9 +537,10 @@ async def evaluate_sources_node(state: OrchestratorState) -> Dict[str, Any]:
     writer({
         "type": "research_progress",
         "stage": "evaluating",
-        "message": "Evaluating source reliability, dates, and duplicates...",
+        "message": "Evaluating source reliability, relevance, dates, and duplicates...",
     })
 
+    query = (state.get("normalized_query") or state.get("user_query") or "").strip()
     raw_hits = state.get("raw_search_results") or []
     extracted_map = state.get("extracted_pages") or {}
     retrieved_iso = datetime.now(timezone.utc).isoformat()
@@ -529,32 +553,66 @@ async def evaluate_sources_node(state: OrchestratorState) -> Dict[str, Any]:
         ext_info = extracted_map.get(canon) or {}
         if ext_info.get("extraction_status") == "blocked_ssrf":
             continue
-        if canon not in deduped or float(hit.get("score", 0.0)) > float(deduped[canon].get("score", 0.0)):
+        if canon not in deduped or _snippet_query_match_score(query, hit) > _snippet_query_match_score(query, deduped[canon]):
             deduped[canon] = hit
 
     evaluated: List[EvaluatedSource] = []
-    sorted_hits = sorted(deduped.values(), key=lambda h: float(h.get("score", 0.0)), reverse=True)
+    sorted_hits = sorted(deduped.values(), key=lambda h: _snippet_query_match_score(query, h), reverse=True)
     non_social_hits = [
         h for h in sorted_hits
         if not any(s in (h.get("domain") or "").lower() for s in ("facebook.com", "instagram.com", "pinterest.com"))
     ]
     bounded_hits = (non_social_hits if len(non_social_hits) >= 3 else sorted_hits)[:10]
 
-    for idx, hit in enumerate(bounded_hits, start=1):
+    groq_evals: List[Optional[Dict[str, Any]]] = [None] * len(bounded_hits)
+    if not settings.MOCK_MODE and GroqClient.is_configured():
+        groq_sem = asyncio.Semaphore(max(1, int(getattr(settings, "GROQ_MAX_CONCURRENCY", 3))))
+        groq_targets = bounded_hits[:6]
+
+        async def _eval_one_with_sem(hit: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+            canon = hit.get("canonical_url") or canonicalize_url(hit.get("url", ""))
+            async with groq_sem:
+                return await GroqClient.evaluate_snippet(
+                    query=query,
+                    title=str(hit.get("title") or hit.get("domain") or ""),
+                    snippet=clean_extracted_text(
+                        (extracted_map.get(canon) or {}).get("extracted_text")
+                        or hit.get("snippet")
+                        or "",
+                        max_chars=1200,
+                    ),
+                    url=canon,
+                )
+
+        top_evals = await asyncio.gather(*[_eval_one_with_sem(h) for h in groq_targets])
+        for i, ev in enumerate(top_evals):
+            groq_evals[i] = ev
+
+    for idx, (hit, groq_eval) in enumerate(zip(bounded_hits, groq_evals), start=1):
         canon = hit.get("canonical_url") or canonicalize_url(hit.get("url", ""))
         domain = hit.get("domain") or (urlsplit(canon).hostname or "").lower()
         source_type, reliability = _classify_source_type(domain, canon)
         ext_info = extracted_map.get(canon) or {}
         content_depth = ext_info.get("content_depth") or "snippet_only"
         extraction_status = ext_info.get("extraction_status") or "snippet_fallback"
-        extracted_text = clean_extracted_text(ext_info.get("extracted_text") or "", max_chars=4000)
+        extracted_text = clean_extracted_text(ext_info.get("extracted_text") or "", max_chars=2400)
         snippet = clean_extracted_text(hit.get("snippet") or "", max_chars=1500)
-        primary_evidence = extracted_text if len(extracted_text) >= 25 else (snippet or extracted_text)
+        rel_score = _snippet_query_match_score(query, hit)
+        if isinstance(groq_eval, dict):
+            if groq_eval.get("keep") is False and len(bounded_hits) > 3:
+                continue
+            rel_score = round(0.5 * rel_score + 0.5 * float(groq_eval.get("relevance_score", rel_score)), 4)
+            if groq_eval.get("summary"):
+                primary_evidence = str(groq_eval["summary"])
+            else:
+                primary_evidence = extracted_text if len(extracted_text) >= 25 else (snippet or extracted_text)
+        else:
+            primary_evidence = extracted_text if len(extracted_text) >= 25 else (snippet or extracted_text)
         evidence = [primary_evidence[:600]] if primary_evidence else []
 
         evaluated.append(
             EvaluatedSource(
-                id=idx,
+                id=len(evaluated) + 1,
                 title=hit.get("title") or domain,
                 url=canon,
                 canonical_url=canon,
@@ -566,7 +624,7 @@ async def evaluate_sources_node(state: OrchestratorState) -> Dict[str, Any]:
                 extraction_status=extraction_status,
                 snippet=snippet,
                 extracted_content=extracted_text,
-                relevance_score=round(float(hit.get("score", 0.0)), 4),
+                relevance_score=round(float(rel_score), 4),
                 reliability_score=reliability,
                 evidence_excerpts=evidence,
             )

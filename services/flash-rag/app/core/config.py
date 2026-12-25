@@ -48,10 +48,11 @@ class Settings(BaseSettings):
             return self.OPENAI_EMBEDDING_DIM
         return self.LOCAL_EMBEDDING_DIM
 
-    # Qdrant Vector DB
-    QDRANT_URL: str = "http://localhost:6333"
+    # Qdrant Vector DB (set QDRANT_URL + QDRANT_API_KEY for Qdrant Cloud)
+    QDRANT_URL: str = ""
     QDRANT_API_KEY: str = ""
     QDRANT_COLLECTION_NAME: str = "rag_multimodal_documents"
+    QDRANT_TIMEOUT: float = 15.0
     QDRANT_LOCAL_PATH: str = "./qdrant_local_data"
 
     # Algorithmic RRF Reranker Configuration (Zero-Memory)

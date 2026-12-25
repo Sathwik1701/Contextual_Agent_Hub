@@ -26,6 +26,12 @@ class OrchestratorState(TypedDict, total=False):
     rag_error: Optional[str]
     rag_unavailable: bool
     rag_auth_error: bool
+    partial_source_warning: Optional[str]
+    router_min_logprob: Optional[float]
+    router_mean_logprob: Optional[float]
+    router_model_used: Optional[str]
+    needs_clarification: bool
+    clarification_prompt: Optional[str]
 
     # Phase 3: External Research fields
     research_domain: Literal["technical", "comparison", "career", "general_interest"]

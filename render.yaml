@@ -29,6 +29,10 @@ services:
         value: "false"
       - key: GEMINI_API_KEY
         sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_EVAL_MODEL
+        value: qwen/qwen3.8-27b
       - key: TAVILY_API_KEY
         sync: false
       - key: FLASH_RAG_BASE_URL

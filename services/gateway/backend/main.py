@@ -13,6 +13,7 @@ from backend.db.supabase_client import close_supabase_clients, supabase_db_activ
 from backend.routers import chat, knowledge, rag, research, sessions
 from backend.services.flash_rag_client import FlashRAGClient
 from backend.services.gemini_client import GeminiClient
+from backend.services.groq_client import GroqClient
 from backend.services.research_approval import recover_stale_ingesting_drafts
 from backend.services.search.factory import close_search_clients
 
@@ -43,6 +44,7 @@ async def lifespan(app: FastAPI):
     # 2. Close persistent HTTPX client pools cleanly
     await FlashRAGClient.close()
     await GeminiClient.close()
+    await GroqClient.close()
     await close_search_clients()
     close_supabase_clients()
 

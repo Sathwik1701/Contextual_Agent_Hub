@@ -284,6 +284,46 @@ def test_gemini_stream_text_raises_on_midstream_disconnect_after_emitting(monkey
     assert exc_info.value.emitted is True
 
 
+def test_gemini_stream_text_retries_fallback_on_truncated_no_stop(monkeypatch):
+    called_models = []
+    truncated_sse = (
+        'data: {"candidates":[{"content":{"parts":[{"text":"Based on your documents, chunk size is **512-token chunks** [S"}]}}]}\n\n'
+    ).encode("utf-8")
+    complete_sse = (
+        'data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"Chunk size is 900 with 100 overlap [Doc: flashrag.pdf, Page: 2]."}]}}]}\n\n'
+    ).encode("utf-8")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "gemini-3.5-flash-lite" in url:
+            called_models.append("gemini-3.5-flash-lite")
+            return httpx.Response(200, content=truncated_sse, headers={"content-type": "text/event-stream"})
+        called_models.append("gemini-3.1-flash-lite")
+        return httpx.Response(200, content=complete_sse, headers={"content-type": "text/event-stream"})
+
+    monkeypatch.setattr(cf_settings, "GEMINI_API_KEY", "test-gemini-key")
+    monkeypatch.setattr(cf_settings, "GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
+
+    async def _run():
+        old_client = GeminiClient._client
+        GeminiClient._client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        out = []
+        try:
+            async for tok in GeminiClient.stream_text(
+                messages=[{"role": "user", "content": "chunk size?"}],
+                models=["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+            ):
+                out.append(tok)
+        finally:
+            await GeminiClient.close()
+            GeminiClient._client = old_client
+        return out
+
+    tokens = asyncio.run(_run())
+    assert called_models == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+    assert any("Chunk size is 900" in t for t in tokens)
+
+
 def test_gemini_cooldown_skips_dead_model_and_falls_back_when_all_cooled(monkeypatch):
     import time
 

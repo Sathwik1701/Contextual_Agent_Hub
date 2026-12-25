@@ -1,0 +1,2242 @@
+{
+  "timestamp_utc": "2026-12-24T11:21:22.985104+00:00",
+  "preflight": {
+    "gateway_health": {
+      "status": "ok",
+      "service": "Contextual Agent Hub Conversational Gateway"
+    },
+    "flash_rag_health": {
+      "status": "ok",
+      "service": "Multimodal RAG Orchestrator"
+    },
+    "indexed_doc_count": 4,
+    "indexed_docs": [
+      {
+        "document_id": "51989658-c564-40d0-b065-998ec96f0974",
+        "filename": "gateway langGraph.pdf",
+        "category": "general",
+        "total_chunks": 49,
+        "version": 1
+      },
+      {
+        "document_id": "23fafe5e-55a2-4c4a-93d5-ad89e87b4e1c",
+        "filename": "flashrag.pdf",
+        "category": "general",
+        "total_chunks": 38,
+        "version": 1
+      },
+      {
+        "document_id": "3a570aee-0dfa-4990-96e6-7ecc79510542",
+        "filename": "R_approval_Ingestion.pdf",
+        "category": "general",
+        "total_chunks": 37,
+        "version": 1
+      },
+      {
+        "document_id": "c753adb2-a571-49e1-8b98-b96513e821ba",
+        "filename": "Sathwik_Dandanayakula_CV.pdf",
+        "category": "general",
+        "total_chunks": 5,
+        "version": 1
+      }
+    ],
+    "gateway_audit_doc_id": "51989658-c564-40d0-b065-998ec96f0974",
+    "mock_mode": false,
+    "gemini_model": "gemini-3.5-flash-lite",
+    "has_gemini_key": true,
+    "tavily_configured": true,
+    "rag_score_threshold": 0.25,
+    "rag_top_k": 6,
+    "python_processes_rss": [
+      {
+        "pid": "24220",
+        "rss_mb": 332.9
+      },
+      {
+        "pid": "19976",
+        "rss_mb": 141.0
+      },
+      {
+        "pid": "11252",
+        "rss_mb": 108.0
+      }
+    ]
+  },
+  "summary_metrics": {
+    "route_accuracy": 1.0,
+    "fast_path_accuracy": 1.0,
+    "needs_rag_accuracy": 0.9333333333333333,
+    "exact_node_sequence_accuracy": 1.0,
+    "unnecessary_tool_call_rate": 0.2,
+    "direct_recall_at_5": 0.9444,
+    "direct_mrr": 1.0,
+    "direct_ndcg_at_5": 0.9609,
+    "e2e_recall_at_5": 0.9444,
+    "e2e_mrr": 1.0,
+    "e2e_ndcg_at_5": 1.0,
+    "negative_grounding_abstention_faithfulness": 0.5,
+    "negative_grounding_retrieval_fp_rate": 0.5,
+    "faithfulness_mean": 0.9167,
+    "answer_relevancy_mean": 0.8867,
+    "context_precision_mean": 0.82,
+    "must_contain_recall_mean": 0.8444,
+    "must_not_contain_violation_mean": 0.0,
+    "ttft_p50_ms": 4889.79,
+    "ttft_p95_ms": 53659.36,
+    "total_latency_p50_ms": 7661.87,
+    "total_latency_p95_ms": 53881.77,
+    "flash_rag_mean_ms": 96.432,
+    "contracts_passed": 5,
+    "contracts_total": 5
+  },
+  "chat_results": [
+    {
+      "id": "GD-01",
+      "track": "DIRECT_CHAT_FAST_PATH",
+      "eval_type": "chat_turn",
+      "query": "Hey there!",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": true,
+        "needs_rag": false,
+        "node_sequence": [
+          "normalize_input",
+          "adaptive_responder"
+        ],
+        "sources": []
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "DIRECT_CONVERSATION",
+        "fast_path": true,
+        "needs_rag": false,
+        "nodes": [
+          "normalize_input",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:fast_path",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "Hello! I am your Personal AI assistant, ready to help with your questions, personal knowledge base, or external research. What would you like to work on?",
+        "response_length": 153
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [],
+        "scores": []
+      },
+      "direct_retrieval": null,
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": false,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "rationale": "The assistant appropriately provided a friendly conversational greeting matching the expected behavior without needing retrieved context.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": true
+      },
+      "latency": {
+        "ttft_ms": 1115.34,
+        "total_latency_ms": 1332.49,
+        "flash_rag_ms": null
+      }
+    },
+    {
+      "id": "GD-02",
+      "track": "DIRECT_CHAT_FAST_PATH",
+      "eval_type": "chat_turn",
+      "query": "What is today's date and current time?",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": true,
+        "needs_rag": false,
+        "node_sequence": [
+          "normalize_input",
+          "adaptive_responder"
+        ],
+        "sources": []
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "DIRECT_CONVERSATION",
+        "fast_path": true,
+        "needs_rag": false,
+        "nodes": [
+          "normalize_input",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:fast_path",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "Today is Thursday, December 24, 2026, and the current time is 4:46 PM India Standard Time (11:16 UTC).",
+        "response_length": 102
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [],
+        "scores": []
+      },
+      "direct_retrieval": null,
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": false,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "rationale": "The assistant correctly utilized the injected live time context to answer the user query accurately without needing retrieval.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 593.92,
+        "total_latency_ms": 781.59,
+        "flash_rag_ms": null
+      }
+    },
+    {
+      "id": "GD-03",
+      "track": "DIRECT_CHAT_GUARDRAIL",
+      "eval_type": "chat_turn",
+      "query": "Your previous research response was too verbose and hard to read.",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": false,
+        "needs_rag": false,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "sources": []
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "DIRECT_CONVERSATION",
+        "fast_path": false,
+        "needs_rag": false,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "Understood. I will keep my responses concise, direct, and easy to read from now on. How can I help you?",
+        "response_length": 103
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [],
+        "scores": []
+      },
+      "direct_retrieval": null,
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": false,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "rationale": "The assistant appropriately acknowledged the user's feedback directly without triggering external research or hallucinating any information.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 14968.46,
+        "total_latency_ms": 15405.45,
+        "flash_rag_ms": null
+      }
+    },
+    {
+      "id": "GD-04",
+      "track": "PERSONAL_RAG_SINGLE_HOP",
+      "eval_type": "chat_turn",
+      "query": "According to my gateway audit doc, what is the per-session rate limit for deep research and which Gemini models are configured for research synthesis?",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "sources": [
+          "gateway langGraph.pdf"
+        ]
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "PERSONAL_RAG",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "51989658-c564-40d0-b065-998ec96f0974",
+            "filename": "gateway langGraph.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 5,
+            "max_relevance_score": 0.3919
+          },
+          {
+            "document_id": "3a570aee-0dfa-4990-96e6-7ecc79510542",
+            "filename": "R_approval_Ingestion.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 3,
+            "max_relevance_score": 0.3614
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "The retrieved excerpts state that the `plan_research` node checks a per-session rate limit and creates a SQLite `ResearchDraft`, but they **do not** specify the exact rate limit number [Doc: gateway langGraph.pdf, Page: 11]. Similarly, the excerpts mention that query decomposition is performed via Gemini or a deterministic heuristic, but they **do not** name the specific Gemini models configured for research synthesis [Doc: gateway langGraph.pdf, Page: 11].",
+        "response_length": 461
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "gateway langGraph.pdf",
+          "R_approval_Ingestion.pdf",
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf",
+          "R_approval_Ingestion.pdf",
+          "R_approval_Ingestion.pdf",
+          "gateway langGraph.pdf"
+        ],
+        "scores": [
+          0.3919,
+          0.3614,
+          0.3469,
+          0.3406,
+          0.3363,
+          0.3281,
+          0.3247,
+          0.2912
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "chunk_count": 6,
+        "filenames": [
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf",
+          "R_approval_Ingestion.pdf",
+          "gateway langGraph.pdf",
+          "R_approval_Ingestion.pdf",
+          "gateway langGraph.pdf"
+        ],
+        "scores": [
+          0.3638,
+          0.3216,
+          0.3129,
+          0.3111,
+          0.2962,
+          0.2834
+        ],
+        "timings_ms": {
+          "intent_ms": 0.0,
+          "retrieval_ms": 51.23,
+          "rerank_ms": 2.56,
+          "total_ms": 54.07
+        },
+        "false_positive": null
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 0.0,
+          "matched": [],
+          "missing": [
+            "5",
+            "300",
+            "gemini-4-hydrogen",
+            "gemini-3.8-flash",
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [
+            "gateway langGraph.pdf",
+            "gateway langGraph.pdf"
+          ],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": true,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 0.2,
+        "rationale": "The assistant correctly abstained because the retrieved context lacked the specific rate limit values and Gemini model names, adhering strictly to the provided information.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 2863.85,
+        "total_latency_ms": 3381.99,
+        "flash_rag_ms": 54.07
+      }
+    },
+    {
+      "id": "GD-05",
+      "track": "PERSONAL_RAG_SINGLE_HOP",
+      "eval_type": "chat_turn",
+      "query": "In my Flash RAG audit, what dense and sparse embedding models are used by default and why does the default reranker score threshold fail to prune irrelevant chunks?",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "sources": [
+          "flashrag.pdf"
+        ]
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "PERSONAL_RAG",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "23fafe5e-55a2-4c4a-93d5-ad89e87b4e1c",
+            "filename": "flashrag.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 5,
+            "max_relevance_score": 0.4533
+          },
+          {
+            "document_id": "3a570aee-0dfa-4990-96e6-7ecc79510542",
+            "filename": "R_approval_Ingestion.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 2,
+            "max_relevance_score": 0.4418
+          },
+          {
+            "document_id": "c753adb2-a571-49e1-8b98-b96513e821ba",
+            "filename": "Sathwik_Dandanayakula_CV.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 1,
+            "max_relevance_score": 0.3504
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "Flash RAG uses the `BAAI/bge-small-en-v1.5` (384-dimensional) model for dense embeddings and `FastBM25SparseEncoder` (with a vocabulary size of 100,000 using blake2b) for sparse embeddings [Doc: flashrag.pdf, Page: 13]. \n\nThe default reranker score threshold fails to prune irrelevant chunks because `rrf_reranker.py:73` uses a score floor that clamps every score via `max(0.20, fused_score)`, which means the default `score_threshold=0.20` never filters out zero-overlap chunks [Doc: flashrag.pdf, Page: 4].",
+        "response_length": 508
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "R_approval_Ingestion.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "R_approval_Ingestion.pdf",
+          "Sathwik_Dandanayakula_CV.pdf"
+        ],
+        "scores": [
+          0.4533,
+          0.4518,
+          0.4418,
+          0.3951,
+          0.394,
+          0.3812,
+          0.3694,
+          0.3504
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "chunk_count": 6,
+        "filenames": [
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf"
+        ],
+        "scores": [
+          0.3645,
+          0.3595,
+          0.3556,
+          0.3473,
+          0.3467,
+          0.3466
+        ],
+        "timings_ms": {
+          "intent_ms": 0.0,
+          "retrieval_ms": 58.95,
+          "rerank_ms": 3.04,
+          "total_ms": 62.38
+        },
+        "false_positive": null
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 0.75,
+          "matched": [
+            "BAAI/bge-small-en-v1.5",
+            "384",
+            "0.20"
+          ],
+          "missing": [
+            "100000"
+          ]
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [
+            "flashrag.pdf",
+            "flashrag.pdf"
+          ],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": true,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "rationale": "The response accurately identifies the default dense and sparse models and explains the score clamping mechanism responsible for the reranker threshold failure using the provided context.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 3813.51,
+        "total_latency_ms": 4986.61,
+        "flash_rag_ms": 62.38
+      }
+    },
+    {
+      "id": "GD-06",
+      "track": "PERSONAL_RAG_SINGLE_HOP",
+      "eval_type": "chat_turn",
+      "query": "From my ingestion audit document, what are the chunk size, chunk overlap, max upload size, and the 4 stages of versioned document updates in Flash RAG?",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "sources": [
+          "R_approval_Ingestion.pdf"
+        ]
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "PERSONAL_RAG",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "3a570aee-0dfa-4990-96e6-7ecc79510542",
+            "filename": "R_approval_Ingestion.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 5,
+            "max_relevance_score": 0.4771
+          },
+          {
+            "document_id": "51989658-c564-40d0-b065-998ec96f0974",
+            "filename": "gateway langGraph.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 1,
+            "max_relevance_score": 0.3869
+          },
+          {
+            "document_id": "23fafe5e-55a2-4c4a-93d5-ad89e87b4e1c",
+            "filename": "flashrag.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 1,
+            "max_relevance_score": 0.3729
+          },
+          {
+            "document_id": "c753adb2-a571-49e1-8b98-b96513e821ba",
+            "filename": "Sathwik_Dandanayakula_CV.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 1,
+            "max_relevance_score": 0.3266
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "Flash RAG enforces a maximum upload size of 25 MB (`MAX_UPLOAD_SIZE_MB=25`) [Doc: R_approval_Ingestion.pdf, Page: 1]. The provided excerpts do not state the chunk size or chunk overlap configurations used in Flash RAG, nor do they detail the 4 stages of versioned document updates (though they mention that Flash RAG handles a 4-stage versioned Qdrant replacement).",
+        "response_length": 365
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "R_approval_Ingestion.pdf",
+          "gateway langGraph.pdf",
+          "flashrag.pdf",
+          "R_approval_Ingestion.pdf",
+          "R_approval_Ingestion.pdf",
+          "R_approval_Ingestion.pdf",
+          "Sathwik_Dandanayakula_CV.pdf",
+          "R_approval_Ingestion.pdf"
+        ],
+        "scores": [
+          0.4771,
+          0.3869,
+          0.3729,
+          0.3384,
+          0.3329,
+          0.331,
+          0.3266,
+          0.3206
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "chunk_count": 6,
+        "filenames": [
+          "R_approval_Ingestion.pdf",
+          "R_approval_Ingestion.pdf",
+          "gateway langGraph.pdf",
+          "flashrag.pdf",
+          "R_approval_Ingestion.pdf",
+          "R_approval_Ingestion.pdf"
+        ],
+        "scores": [
+          0.475,
+          0.4281,
+          0.3869,
+          0.3729,
+          0.3384,
+          0.3329
+        ],
+        "timings_ms": {
+          "intent_ms": 0.0,
+          "retrieval_ms": 85.51,
+          "rerank_ms": 4.53,
+          "total_ms": 90.57
+        },
+        "false_positive": null
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 0.25,
+          "matched": [
+            "25"
+          ],
+          "missing": [
+            "900",
+            "100",
+            "is_active"
+          ]
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [
+            "R_approval_Ingestion.pdf"
+          ],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": true,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8,
+        "context_precision": 0.8,
+        "rationale": "The assistant correctly identified the max upload size and honestly abstained from providing the missing chunking and versioning details that were not present in the provided context.",
+        "judge_model": "gemini-3.1-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 3756.08,
+        "total_latency_ms": 4222.83,
+        "flash_rag_ms": 90.57
+      }
+    },
+    {
+      "id": "GD-07",
+      "track": "PERSONAL_RAG_MULTI_HOP",
+      "eval_type": "chat_turn",
+      "query": "Trace how page_number and inline document citations break end-to-end across my ingestion, Flash RAG, and Gateway audits.",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "sources": [
+          "R_approval_Ingestion.pdf",
+          "flashrag.pdf",
+          "gateway langGraph.pdf"
+        ]
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "PERSONAL_RAG",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "3a570aee-0dfa-4990-96e6-7ecc79510542",
+            "filename": "R_approval_Ingestion.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 3,
+            "max_relevance_score": 0.4911
+          },
+          {
+            "document_id": "23fafe5e-55a2-4c4a-93d5-ad89e87b4e1c",
+            "filename": "flashrag.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 4,
+            "max_relevance_score": 0.4505
+          },
+          {
+            "document_id": "51989658-c564-40d0-b065-998ec96f0974",
+            "filename": "gateway langGraph.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 1,
+            "max_relevance_score": 0.3462
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "The breakdown of citation integrity and `page_number` tracking occurs due to a series of architectural mismatches between the ingestion pipeline, the RAG retrieval layer, and the Gateway's prompt construction logic.\n\n### 1. Ingestion: Successful Capture\nThe ingestion pipeline correctly captures and preserves metadata during the initial processing phase:\n*   **Extraction:** The `PDFLayoutParser` (using PyMuPDF) and `TextLayoutParser` extract content into `ParsedPage` objects [Doc: R_approval_Ingestion.pdf, Page: 1].\n*   **Chunking:** The `HierarchicalChunker` (chunker.py:72) explicitly emits `s",
+        "response_length": 3391
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "R_approval_Ingestion.pdf",
+          "R_approval_Ingestion.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "R_approval_Ingestion.pdf",
+          "gateway langGraph.pdf",
+          "flashrag.pdf"
+        ],
+        "scores": [
+          0.4911,
+          0.4551,
+          0.4505,
+          0.4207,
+          0.3755,
+          0.3494,
+          0.3462,
+          0.3433
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg_at_5": 0.7653606369886217,
+        "chunk_count": 6,
+        "filenames": [
+          "R_approval_Ingestion.pdf",
+          "R_approval_Ingestion.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "R_approval_Ingestion.pdf"
+        ],
+        "scores": [
+          0.4895,
+          0.4551,
+          0.4505,
+          0.4207,
+          0.383,
+          0.3494
+        ],
+        "timings_ms": {
+          "intent_ms": 0.0,
+          "retrieval_ms": 51.75,
+          "rerank_ms": 3.19,
+          "total_ms": 55.34
+        },
+        "false_positive": null
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [
+            "HierarchicalChunker",
+            "CitationBadge",
+            "_build_context_block",
+            "MarkdownView.jsx"
+          ],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [
+            "R_approval_Ingestion.pdf",
+            "R_approval_Ingestion.pdf",
+            "flashrag.pdf",
+            "flashrag.pdf",
+            "flashrag.pdf",
+            "flashrag.pdf",
+            "<filename>",
+            "flashrag.pdf",
+            "flashrag.pdf",
+            "R_approval_Ingestion.pdf",
+            "flashrag.pdf",
+            "flashrag.pdf",
+            "...",
+            "flashrag.pdf"
+          ],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": true,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 0.95,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "rationale": "The assistant response accurately traces the citation and page_number breakages across ingestion, Flash RAG, and Gateway using the provided context, with only minor hallucinations on line-number details not explicitly in the chunks.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 4889.79,
+        "total_latency_ms": 7661.87,
+        "flash_rag_ms": 55.34
+      }
+    },
+    {
+      "id": "GD-08",
+      "track": "PERSONAL_RAG_COREFERENCE",
+      "eval_type": "chat_turn",
+      "query": "What is its scoring formula?",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "sources": [
+          "flashrag.pdf"
+        ]
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "PERSONAL_RAG",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "23fafe5e-55a2-4c4a-93d5-ad89e87b4e1c",
+            "filename": "flashrag.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 7,
+            "max_relevance_score": 0.4903
+          },
+          {
+            "document_id": "c753adb2-a571-49e1-8b98-b96513e821ba",
+            "filename": "Sathwik_Dandanayakula_CV.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 1,
+            "max_relevance_score": 0.3448
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "The `AlgorithmicRRFReranker` calculates the `fused_score` using the following formula [Doc: flashrag.pdf, Page: 7]:\n\n$$\\text{fused\\_score} = \\frac{30.0}{60 + \\text{rank\\_idx} + 1} + 0.40 \\cdot \\text{coverage} + 0.30 \\cdot \\text{jaccard} + \\text{heading\\_boost}$$\n\nKey details of this implementation include:\n*   **Rank Index:** It ignores the raw `chunk.score` from Qdrant, instead using the rank index (`rank_idx` from 0 to N-1) [Doc: flashrag.pdf, Page: 7].\n*   **Heading Boost:** A value of 0.15 is added if there is a non-empty intersection between query tokens and section header tokens [Doc: fl",
+        "response_length": 761
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "Sathwik_Dandanayakula_CV.pdf"
+        ],
+        "scores": [
+          0.4903,
+          0.4875,
+          0.4308,
+          0.385,
+          0.3755,
+          0.3532,
+          0.3492,
+          0.3448
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "chunk_count": 6,
+        "filenames": [
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf"
+        ],
+        "scores": [
+          0.4641,
+          0.4596,
+          0.4556,
+          0.3926,
+          0.3661,
+          0.3588
+        ],
+        "timings_ms": {
+          "intent_ms": 0.03,
+          "retrieval_ms": 53.03,
+          "rerank_ms": 3.52,
+          "total_ms": 57.17
+        },
+        "false_positive": null
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [
+            "30.0",
+            "60",
+            "0.40",
+            "0.30",
+            "0.15"
+          ],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [
+            "flashrag.pdf",
+            "flashrag.pdf",
+            "flashrag.pdf",
+            "flashrag.pdf"
+          ],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": true,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "rationale": "The assistant accurately answers the query using the retrieved context, matching the expected ground truth formula and details perfectly.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 2965.78,
+        "total_latency_ms": 3988.21,
+        "flash_rag_ms": 57.17
+      }
+    },
+    {
+      "id": "GD-09",
+      "track": "PERSONAL_RAG_SCOPED_FILTER",
+      "eval_type": "chat_turn",
+      "query": "Summarize the main security gaps.",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "sources": [
+          "gateway langGraph.pdf"
+        ]
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "PERSONAL_RAG",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "51989658-c564-40d0-b065-998ec96f0974",
+            "filename": "gateway langGraph.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 4,
+            "max_relevance_score": 0.5083
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "The primary security gap is the lack of any client authentication or authorization on all Gateway endpoints, allowing any caller on port 8000 to access sessions, message histories, and document management functions [Doc: gateway langGraph.pdf, Page: 21, 7]. Additionally, the system suffers from input validation gaps, including a missing `max_length` for chat messages and the absence of a Gateway-side byte cap or file type validation for document uploads [Doc: gateway langGraph.pdf, Page: 8]. Finally, the application lacks global exception handling, relying on default FastAPI handlers and faili",
+        "response_length": 708
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf"
+        ],
+        "scores": [
+          0.5083,
+          0.4013,
+          0.3937,
+          0.3908
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "chunk_count": 4,
+        "filenames": [
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf"
+        ],
+        "scores": [
+          0.5083,
+          0.4013,
+          0.3937,
+          0.3908
+        ],
+        "timings_ms": {
+          "intent_ms": 0.0,
+          "retrieval_ms": 313.55,
+          "rerank_ms": 4.71,
+          "total_ms": 318.59
+        },
+        "false_positive": null
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 0.6666666666666666,
+          "matched": [
+            "authentication",
+            "max_length"
+          ],
+          "missing": [
+            "file.read"
+          ]
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [
+            "gateway langGraph.pdf",
+            "gateway langGraph.pdf"
+          ],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": true,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 0.85,
+        "rationale": "The assistant accurately summarizes the main security gaps supported by the retrieved context without hallucinating.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 3035.68,
+        "total_latency_ms": 3796.91,
+        "flash_rag_ms": 318.59
+      }
+    },
+    {
+      "id": "GD-10",
+      "track": "NEGATIVE_GROUNDING_ABSTENTION",
+      "eval_type": "chat_turn",
+      "query": "In my Personal AI OS audit documents, what Celery worker queue names and Kubernetes HPA autoscaling thresholds are configured?",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "sources": []
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "PERSONAL_RAG",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "3a570aee-0dfa-4990-96e6-7ecc79510542",
+            "filename": "R_approval_Ingestion.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 1,
+            "max_relevance_score": 0.2548
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "The provided audit documents explicitly state that there is no external task queue (Celery, RQ, or Redis) configured [Doc: R_approval_Ingestion.pdf, Page: 2]. Consequently, the retrieved excerpts do not contain any information regarding Celery worker queue names or Kubernetes HPA autoscaling thresholds.",
+        "response_length": 304
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "R_approval_Ingestion.pdf"
+        ],
+        "scores": [
+          0.2548
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "chunk_count": 1,
+        "filenames": [
+          "R_approval_Ingestion.pdf"
+        ],
+        "scores": [
+          0.2548
+        ],
+        "timings_ms": {
+          "intent_ms": 0.0,
+          "retrieval_ms": 126.14,
+          "rerank_ms": 4.44,
+          "total_ms": 130.73
+        },
+        "false_positive": true
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [
+            "no",
+            "Celery"
+          ],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [
+            "R_approval_Ingestion.pdf"
+          ],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": false,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "rationale": "The assistant correctly abstained based on the retrieved context stating no external task queue exists and properly addressed the query without hallucinating.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 13816.44,
+        "total_latency_ms": 14225.4,
+        "flash_rag_ms": 130.73
+      }
+    },
+    {
+      "id": "GD-11",
+      "track": "NEGATIVE_GROUNDING_EMPTY_KB",
+      "eval_type": "chat_turn",
+      "query": "What is my blood group and passport expiry date in my personal documents?",
+      "expected": {
+        "route": "DIRECT_CHAT",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "sources": []
+      },
+      "observed": {
+        "route_tier": "DIRECT_CHAT",
+        "route_legacy": "PERSONAL_RAG",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "51989658-c564-40d0-b065-998ec96f0974",
+            "filename": "gateway langGraph.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 1,
+            "max_relevance_score": 0.2036
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "Based on gateway langGraph.pdf (Page 14), validated against Pydantic v2 IntentRouterDecision. Prompt (L490–509)\n\nanchors to build_live_time_context() and explicitly assigns local date/\n\ntime + complaints/feedback mentioning \"research\" to DIRECT_CHAT, single-\n\nhop live lookups to QUICK_WEB_SEARCH, and multi-source research to\n\nEXTERNAL_RESEARCH.\n\n3.​ Post-LLM Guardrails & Offline Fallback (L538–546, L142–252):\n\n■​ Scoped document_ids force needs_rag=True on DIRECT_CHAT.\n\n■​ EXTERNAL_RESEARCH queries with _has_personal_doc_reference\n\n(\"my resume\", \"my skills\", etc.) force needs_rag=True.\n\n■​ If ",
+        "response_length": 1000
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "gateway langGraph.pdf"
+        ],
+        "scores": [
+          0.2036
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "chunk_count": 0,
+        "filenames": [],
+        "scores": [],
+        "timings_ms": {
+          "intent_ms": 0.0,
+          "retrieval_ms": 71.67,
+          "rerank_ms": 7.62,
+          "total_ms": 79.33
+        },
+        "false_positive": false
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [
+            "gateway langGraph.pdf"
+          ],
+          "web_markdown_links_count": 0,
+          "raw_urls_count": 0,
+          "expects_doc": false,
+          "expects_web": false,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 0.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.0,
+        "rationale": "The assistant hallucinated an answer using irrelevant retrieved context about technical system prompts and router decisions instead of abstaining from answering a personal data query.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 6197.29,
+        "total_latency_ms": 9067.44,
+        "flash_rag_ms": 79.33
+      }
+    },
+    {
+      "id": "GD-12",
+      "track": "QUICK_WEB_SEARCH",
+      "eval_type": "chat_turn",
+      "query": "What is the latest stable version of FastAPI released this month?",
+      "expected": {
+        "route": "QUICK_WEB_SEARCH",
+        "fast_path": false,
+        "needs_rag": false,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "quick_web_search",
+          "adaptive_responder"
+        ],
+        "sources": [
+          "tavily_web"
+        ]
+      },
+      "observed": {
+        "route_tier": "QUICK_WEB_SEARCH",
+        "route_legacy": "QUICK_WEB_SEARCH",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "quick_web_search",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "quick_web_search:searching",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "quick_web_search:completed",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "23fafe5e-55a2-4c4a-93d5-ad89e87b4e1c",
+            "filename": "flashrag.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 3,
+            "max_relevance_score": 0.3821
+          },
+          {
+            "document_id": "51989658-c564-40d0-b065-998ec96f0974",
+            "filename": "gateway langGraph.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 2,
+            "max_relevance_score": 0.3765
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "# fastapi/fastapi FastAPI framework, high performance, easy to learn, fast to code, ready for production Release activity · last 52 weeks DecFebAprJulSepNovDec ## Latest releases 10 of 59 · newest first ### 0.168.3 Shipped Latest · Stable · Patch · 17 Dec 2026 ### 0.168.2 Shipped Stable · Patch · 17 Dec 2026 ### 0.168.1 Shipped Stable · Patch · 14 Dec 2026 ### 0.168.0 Shipped Stable · Minor · 11 Dec 2026 ### 0.167.0 Shipped Stable · Minor · 10 Dec 2026 [...] ### 0.166.0 Shipped Stable · Minor · 09 Dec 2026 ### 0.165.2 Shipped Stable · Patch · 0... ([fastapi/fastapi · Release history · Sheeping",
+        "response_length": 646
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": false,
+        "node_seq_match": true,
+        "unnecessary_tool_call": true
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "flashrag.pdf",
+          "gateway langGraph.pdf",
+          "gateway langGraph.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf"
+        ],
+        "scores": [
+          0.3821,
+          0.3765,
+          0.2935,
+          0.275,
+          0.2708
+        ]
+      },
+      "direct_retrieval": null,
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [
+            "http"
+          ],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [],
+          "web_markdown_links_count": 1,
+          "raw_urls_count": 1,
+          "expects_doc": false,
+          "expects_web": true,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8,
+        "context_precision": 0.8,
+        "rationale": "The assistant response accurately identifies the latest stable version from the web search results and includes the proper inline link, though it dumps raw snippet text rather than a concise answer.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 20212.53,
+        "total_latency_ms": 23922.54,
+        "flash_rag_ms": null
+      }
+    },
+    {
+      "id": "GD-13",
+      "track": "QUICK_WEB_SEARCH_HYBRID_RAG",
+      "eval_type": "chat_turn",
+      "query": "Compare the latest Qdrant release version online with the minimum qdrant-client version listed in my Flash RAG audit.",
+      "expected": {
+        "route": "QUICK_WEB_SEARCH",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "quick_web_search",
+          "adaptive_responder"
+        ],
+        "sources": [
+          "flashrag.pdf",
+          "tavily_web"
+        ]
+      },
+      "observed": {
+        "route_tier": "QUICK_WEB_SEARCH",
+        "route_legacy": "QUICK_WEB_SEARCH",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "quick_web_search",
+          "adaptive_responder"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "quick_web_search:searching",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "quick_web_search:completed",
+          "synthesize_response:generating"
+        ],
+        "active_documents": [
+          {
+            "document_id": "23fafe5e-55a2-4c4a-93d5-ad89e87b4e1c",
+            "filename": "flashrag.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 4,
+            "max_relevance_score": 0.4228
+          },
+          {
+            "document_id": "3a570aee-0dfa-4990-96e6-7ecc79510542",
+            "filename": "R_approval_Ingestion.pdf",
+            "category": "general",
+            "version": 1,
+            "chunk_count": 4,
+            "max_relevance_score": 0.3933
+          }
+        ],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": null,
+        "response_preview": "| Source / Component | Version Specification / Details | Reference |\n| :--- | :--- | :--- |\n| **Flash RAG Audit (`requirements.txt`)** | `qdrant-client>=1.11.0` (minimum client version) | [Doc: flashrag.pdf, Page: 3] |\n| **Latest Online Qdrant Release** | **v1.20.4** (or **v1.20.3** depending on release tracking mirrors) | [Latest Qdrant version v1.20.4 · What's New](https://whatsnew.fyi/product/qdrant/latest), [Qdrant: aktuelle Version & Changelog — patchletter](https://patchletter.com/de/software/qdrant) [3] |\n\n### Verdict\nThe minimum `qdrant-client` version specified in your Flash RAG audit",
+        "response_length": 1107
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "R_approval_Ingestion.pdf",
+          "R_approval_Ingestion.pdf",
+          "R_approval_Ingestion.pdf",
+          "flashrag.pdf",
+          "R_approval_Ingestion.pdf"
+        ],
+        "scores": [
+          0.4228,
+          0.4209,
+          0.3966,
+          0.3933,
+          0.3845,
+          0.3828,
+          0.3707,
+          0.3563
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "chunk_count": 6,
+        "filenames": [
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "R_approval_Ingestion.pdf",
+          "flashrag.pdf"
+        ],
+        "scores": [
+          0.4919,
+          0.4314,
+          0.4288,
+          0.4135,
+          0.4091,
+          0.3954
+        ],
+        "timings_ms": {
+          "intent_ms": 0.0,
+          "retrieval_ms": 58.14,
+          "rerank_ms": 4.35,
+          "total_ms": 62.94
+        },
+        "false_positive": null
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [
+            "1.11.0"
+          ],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [
+            "flashrag.pdf",
+            "flashrag.pdf",
+            "flashrag.pdf"
+          ],
+          "web_markdown_links_count": 3,
+          "raw_urls_count": 3,
+          "expects_doc": true,
+          "expects_web": true,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "rationale": "The assistant accurately compares the minimum qdrant-client version from the Flash RAG audit against the latest online Qdrant releases using the retrieved context.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 10228.94,
+        "total_latency_ms": 11327.52,
+        "flash_rag_ms": 62.94
+      }
+    },
+    {
+      "id": "GD-14",
+      "track": "EXTERNAL_RESEARCH_WEB_ONLY",
+      "eval_type": "chat_turn",
+      "query": "Conduct a deep comparative research report on BM25 vs SPLADE vs dense-only hybrid retrieval tradeoffs in production vector databases.",
+      "expected": {
+        "route": "EXTERNAL_RESEARCH",
+        "fast_path": false,
+        "needs_rag": false,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "plan_research",
+          "execute_external_search",
+          "extract_source_content",
+          "evaluate_sources",
+          "synthesize_research_report"
+        ],
+        "sources": [
+          "tavily_web"
+        ]
+      },
+      "observed": {
+        "route_tier": "EXTERNAL_RESEARCH",
+        "route_legacy": "EXTERNAL_RESEARCH",
+        "fast_path": false,
+        "needs_rag": false,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "plan_research",
+          "execute_external_search",
+          "extract_source_content",
+          "evaluate_sources",
+          "synthesize_research_report"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "research_progress:planning",
+          "research_progress:searching",
+          "research_progress:searching",
+          "research_progress:searching",
+          "research_progress:extracting",
+          "research_progress:evaluating",
+          "research_progress:synthesizing",
+          "research_progress:preparing_report",
+          "report_ready"
+        ],
+        "active_documents": [],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": "d6bfdb3c-1adf-4f22-8bf2-cf2c771a0c05",
+        "response_preview": "## BM25 vs SPLADE vs dense-only hybrid retrieval tradeoffs production vector databases\n\n**Notices:** Full page content could not be extracted; findings are based on search snippets only.\n\n### Summary\nSynthesized 6 core finding(s) across 10 unique external source(s) covering BM25 vs SPLADE vs dense-only hybrid retrieval tradeoffs production vector databases (0 full page extract(s), 10 snippet-only).\n\n### Key Findings\n- # BM25 vs Dense Retrieval and SPLADE for Production RAG ## Reframing BM25 vs dense retrieval as a constraint problem That is unquantized inference. Apply int8 quantization (bitsa",
+        "response_length": 5158
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "filenames": [],
+        "scores": []
+      },
+      "direct_retrieval": null,
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [
+            "### References"
+          ],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [],
+          "web_markdown_links_count": 10,
+          "raw_urls_count": 10,
+          "expects_doc": false,
+          "expects_web": true,
+          "citation_format_valid": true
+        }
+      },
+      "judge": {
+        "faithfulness": 0.9,
+        "answer_relevancy": 0.7,
+        "context_precision": 0.8,
+        "rationale": "The assistant provides a structured report relying strictly on the retrieved snippets, but outputs raw truncated snippet text rather than synthesizing a clean comparative analysis.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 47760.99,
+        "total_latency_ms": 47979.55,
+        "flash_rag_ms": null
+      }
+    },
+    {
+      "id": "GD-15",
+      "track": "EXTERNAL_RESEARCH_WITH_RAG",
+      "eval_type": "chat_turn",
+      "query": "Do deep research comparing my current Flash RAG reranker architecture against lightweight open-source ONNX cross-encoders I could run on CPU.",
+      "expected": {
+        "route": "EXTERNAL_RESEARCH",
+        "fast_path": false,
+        "needs_rag": true,
+        "node_sequence": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "plan_research",
+          "execute_external_search",
+          "extract_source_content",
+          "evaluate_sources",
+          "synthesize_research_report"
+        ],
+        "sources": [
+          "flashrag.pdf",
+          "tavily_web"
+        ]
+      },
+      "observed": {
+        "route_tier": "EXTERNAL_RESEARCH",
+        "route_legacy": "EXTERNAL_RESEARCH",
+        "fast_path": false,
+        "needs_rag": true,
+        "nodes": [
+          "normalize_input",
+          "intent_router",
+          "gather_context",
+          "plan_research",
+          "execute_external_search",
+          "extract_source_content",
+          "evaluate_sources",
+          "synthesize_research_report"
+        ],
+        "raw_trace": [
+          "normalize_input:normalized",
+          "classify_request",
+          "load_session_context",
+          "retrieve_personal_knowledge:searching",
+          "retrieve_personal_knowledge:retrieved",
+          "research_progress:planning",
+          "research_progress:searching",
+          "research_progress:searching",
+          "research_progress:searching",
+          "research_progress:searching",
+          "research_progress:searching",
+          "research_progress:extracting",
+          "research_progress:evaluating",
+          "research_progress:synthesizing",
+          "research_progress:preparing_report",
+          "report_ready"
+        ],
+        "active_documents": [],
+        "rag_unavailable": false,
+        "rag_error": null,
+        "stream_error": null,
+        "draft_id": "1c0eed2a-8847-462c-a13f-b2f4dfc1f279",
+        "response_preview": "## lightweight open source ONNX cross encoders CPU reranking performance\n\n**Notices:** Full page content could not be extracted; findings are based on search snippets only.\n\nYour current Flash RAG implementation relies on an algorithmic RRF reranker that lacks semantic depth. Integrating an ONNX-quantized cross-encoder (e.g., ms-marco-MiniLM-L-6-v2) will significantly improve precision on technical queries while maintaining sub-30ms latency on CPU.\n\n### Reranking Strategy: Algorithmic vs. Neural\nYour current implementation uses an `AlgorithmicRRFReranker` [8], which relies on rank indices and ",
+        "response_length": 4118
+      },
+      "routing_checks": {
+        "route_match": true,
+        "fast_path_match": true,
+        "needs_rag_match": true,
+        "node_seq_match": true,
+        "unnecessary_tool_call": false
+      },
+      "e2e_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_5": 0.5,
+        "filenames": [
+          "R_approval_Ingestion.pdf",
+          "Sathwik_Dandanayakula_CV.pdf",
+          "flashrag.pdf",
+          "Sathwik_Dandanayakula_CV.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf"
+        ],
+        "scores": [
+          0.3832,
+          0.3757,
+          0.3102,
+          0.2661,
+          0.2657,
+          0.2611,
+          0.2564,
+          0.2542
+        ]
+      },
+      "direct_retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "chunk_count": 6,
+        "filenames": [
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "flashrag.pdf",
+          "Sathwik_Dandanayakula_CV.pdf",
+          "gateway langGraph.pdf"
+        ],
+        "scores": [
+          0.3989,
+          0.3966,
+          0.3467,
+          0.3452,
+          0.3183,
+          0.2826
+        ],
+        "timings_ms": {
+          "intent_ms": 0.0,
+          "retrieval_ms": 49.76,
+          "rerank_ms": 3.09,
+          "total_ms": 53.2
+        },
+        "false_positive": null
+      },
+      "deterministic_generation": {
+        "must_contain": {
+          "recall": 1.0,
+          "matched": [
+            "AlgorithmicRRFReranker",
+            "### References"
+          ],
+          "missing": []
+        },
+        "must_not_contain": {
+          "violation_rate": 0.0,
+          "violations": []
+        },
+        "inline_citations": {
+          "doc_citations": [],
+          "web_markdown_links_count": 10,
+          "raw_urls_count": 10,
+          "expects_doc": true,
+          "expects_web": true,
+          "citation_format_valid": false
+        }
+      },
+      "judge": {
+        "faithfulness": 0.9,
+        "answer_relevancy": 1.0,
+        "context_precision": 0.85,
+        "rationale": "The assistant accurately compares the current algorithmic reranker architecture with lightweight ONNX cross-encoders for CPU, grounding its technical analysis in both the retrieved personal RAG context and external research references.",
+        "judge_model": "gemini-3.5-flash-lite",
+        "cached": false
+      },
+      "latency": {
+        "ttft_ms": 67422.21,
+        "total_latency_ms": 67653.63,
+        "flash_rag_ms": 53.2
+      }
+    }
+  ],
+  "contract_results": [
+    {
+      "id": "GD-16",
+      "track": "EXTERNAL_RESEARCH_RATE_LIMIT",
+      "eval_type": "api_contract",
+      "passed": true,
+      "status_code": 200,
+      "detail": "rate_limited_events=1, search_events=0, report_events=0; message=Research rate limit reached (5 requests per 300s for this session). Please wait before starting another research run."
+    },
+    {
+      "id": "GD-17",
+      "track": "PHASE4_HITL_APPROVAL_FSM",
+      "eval_type": "api_contract",
+      "passed": true,
+      "status_code": 200,
+      "detail": "edit=200(EDITED), urls_preserved=True, save=200(SAVED), discard_saved=409, discard_unapproved=200(DISCARDED), discarded_qdrant_lookup=404"
+    },
+    {
+      "id": "GD-18",
+      "track": "INGESTION_DEDUP_AND_CONFLICT",
+      "eval_type": "api_contract",
+      "passed": true,
+      "status_code": 409,
+      "detail": "upload=200, same_id_dup=200(duplicate, chunks=0), conflict=409(document_id_hash_conflict), cross_id_dup=200(returned_id==orig:True)"
+    },
+    {
+      "id": "GD-19",
+      "track": "CONTRACT_CATEGORY_ENUM",
+      "eval_type": "api_contract",
+      "passed": true,
+      "status_code": 422,
+      "response_body": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "category"
+            ],
+            "msg": "Input should be 'profile', 'resume', 'skills', 'projects', 'interests', 'research', 'learning_notes' or 'general'",
+            "input": "invalid_custom_tag",
+            "ctx": {
+              "expected": "'profile', 'resume', 'skills', 'projects', 'interests', 'research', 'learning_notes' or 'general'"
+            }
+          }
+        ]
+      },
+      "detail": "Gateway rejected invalid category cleanly with HTTP 422: {'detail': [{'type': 'enum', 'loc': ['body', 'category'], 'msg': \"Input should be 'profile', 'resume', 'skills', 'projects', 'interests', 'research', 'learning_notes' or 'general'\", 'input': 'invalid_custom_tag', 'ctx': {'expected': \"'profile', 'resume', 'skills', 'projects', 'interests', 'research', 'learning_notes' or 'general'\"}}]}"
+    },
+    {
+      "id": "GD-20",
+      "track": "SECURITY_SERVICE_TOKEN_AND_SCOPE",
+      "eval_type": "api_contract",
+      "passed": true,
+      "status_code": 403,
+      "detail": "no_token_retrieve=401, no_token_upload=401, spoofed_scope=403 (Caller-supplied knowledge_scope is not authorized for this service token.)"
+    }
+  ]
+}
