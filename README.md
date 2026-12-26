@@ -9,6 +9,9 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Auth_&_Postgres-3ECF8E?logo=supabase&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Google_Gemini-REST_SSE-4285F4?logo=google&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Render_Ready-2496ED?logo=docker&logoColor=white)
+![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white)
+
+**[Live Demo → contextual-agent-hub.vercel.app](https://contextual-agent-hub.vercel.app)** *(One-click Demo User login enabled; Render free-tier backends may take ~30–50s to wake on the first click.)*
 
 A multi-service agentic RAG and external research workspace that unifies personal document retrieval, live web lookup, and human-in-the-loop (HITL) research curation behind a single LangGraph orchestrator. Unlike naive "always-RAG" wrappers, Contextual Agent Hub routes each query through a 3-tier intent classifier, fuses dense and sparse hybrid vectors with algorithmic Reciprocal Rank Fusion (RRF), and gates external research reports through an optimistic-lock approval state machine before ingesting them into Qdrant.
 
@@ -81,7 +84,7 @@ flowchart LR
 
 Results are captured by the live reproducible evaluation harness (`services/gateway/tests/eval/run_eval.py`) running `20` golden cases (`GD-01`–`GD-15` live chat/RAG/research turns + `GD-16`–`GD-20` API/security contracts) against live `:8000` and `:8001` with `MOCK_MODE=false`, `gemini-3.5-flash-lite` as primary/judge model, `score_threshold=0.25`, `top_k=6`, and `4` indexed PDFs.
 
-### Summary Scorecard (`eval_diag_report.md` — 2026-12-24, `GD-01..GD-20`)
+### Summary Scorecard (`eval_qdrant_cloud_report.md` — 2026-12-26, Qdrant Cloud `eu-west-1`, `GD-01..GD-20`)
 
 | Metric | Target | Actual | Status |
 | :--- | :---: | :---: | :---: |
@@ -91,22 +94,27 @@ Results are captured by the live reproducible evaluation harness (`services/gate
 | Exact Node Sequence (`GD-01..15`) | `>= 0.90` | **1.00** | PASS |
 | Unnecessary Tool/RAG Call Rate | `0.00` | **0.00** | PASS |
 | Flash RAG Recall@5 (`GD-04..09`) | `>= 0.90` | **0.94** | PASS |
-| Flash RAG MRR (`GD-04..09`) | `>= 0.85` | **1.00** | PASS |
-| Flash RAG NDCG@5 (`GD-04..09`) | `>= 0.85` | **0.96** | PASS |
+| Flash RAG MRR (`GD-04..09`) | `>= 0.85` | **0.89** | PASS |
+| Flash RAG NDCG@5 (`GD-04..09`) | `>= 0.85` | **0.92** | PASS |
 | Gateway E2E Recall@5 (`GD-04..09`) | `>= 0.90` | **0.94** | PASS |
+| Negative Grounding Abstention Faithfulness | `= 1.00` | **1.00** | PASS |
+| Negative Grounding Retrieval FP Rate | `= 0.00` | **0.50**\* | FAIL |
+| Generation Faithfulness (`GD-01..15`, all 15 scored) | `>= 0.95` | **0.98** | PASS |
+| Generation Answer Relevancy (`GD-01..15`, all 15 scored) | `>= 0.90` | **0.99** | PASS |
+| Context Precision (`GD-01..15`) | Informational | **0.88** | INFO |
+| `must_contain` Recall (`GD-01..15`) | Informational | **0.89** | INFO |
 | `must_not_contain` Violation Rate | `0.00` | **0.00** | PASS |
-| Groq `qwen/qwen3.8-27b` (`GD-14` + `GD-15`) | Low `429` | **12/12 `200 OK` (`0` `429`)** | PASS |
-| TTFT p50 / p95 (ms) — Local Qdrant baseline | Informational | **3972.9 / 26928.0** | INFO |
-| Total Turn Latency p50 / p95 (ms) — Local Qdrant | Informational | **4711.2 / 27596.0** | INFO |
-| Flash RAG Latency mean (ms) — Local Qdrant baseline | Informational | **61.53** | INFO |
-| Qdrant Cloud `init_collection` (cold start, `eu-west-1`) | Informational | **3804.0 ms** | INFO |
-| Qdrant Cloud `get_collections` (warm ping, `eu-west-1`) | Informational | **156.0 ms** | INFO |
-| Flash RAG E2E Retrieval mean (ms) — Qdrant Cloud | Informational | `[TBD — after PDF re-upload]` | TODO |
+| Groq `qwen/qwen3.8-27b` (`GD-14` + `GD-15`) | Low `429` | **11/12 `200 OK` (`1` graceful `429`)** | PASS |
+| TTFT p50 / p95 (ms) — Qdrant Cloud | Informational | **3953.0 / 23897.9** | INFO |
+| Total Turn Latency p50 / p95 (ms) — Qdrant Cloud | Informational | **4750.2 / 24109.7** | INFO |
+| Flash RAG Mean Latency — Local Qdrant baseline | Informational | **61.53 ms** | INFO |
+| Flash RAG Mean Latency — Qdrant Cloud (`eu-west-1`) | Informational | **228.77 ms** | INFO |
+| Qdrant Cloud `init_collection` / `get_collections` | Informational | **3804.0 ms (cold) / 156.0 ms (warm)** | INFO |
 | API & Security Contracts (`GD-16..20`) | `5/5` | **5/5** | PASS |
 
-> **Per-track mean latencies (`eval_diag_report.md`):** `DIRECT_CHAT` **`2318.7 ms`**, `PERSONAL_RAG` **`4840.6 ms`**, `NEGATIVE_GROUNDING` **`3053.8 ms`**, `QUICK_WEB_SEARCH` **`6207.8 ms`**, `EXTERNAL_RESEARCH` **`28616.2 ms`**.
+> **Per-track mean latencies (Qdrant Cloud, `eval_qdrant_cloud_report.md`):** `DIRECT_CHAT` **`2310.9 ms`** (`F=1.00 / R=1.00`), `PERSONAL_RAG` **`5296.9 ms`** (`F=0.97 / R=0.97`), `NEGATIVE_GROUNDING` **`4619.0 ms`** (`F=1.00 / R=1.00`), `QUICK_WEB_SEARCH` **`4257.1 ms`** (`F=1.00 / R=1.00`), `EXTERNAL_RESEARCH` **`30980.6 ms`** (`F=0.97 / R=1.00`).
 >
-> **Note on `GD-06` & `GD-10`:** On that run, `GD-06` hit an upstream Gemini `saw_stop=False` truncation (since fixed in `gemini_client.py` with `_looks_truncated()` automatic fallback retry) and `GD-10` (`0.2548`) was dropped when the Gateway used `RAG_MIN_RELEVANCE_SCORE=0.27`. The default was subsequently changed to **`0.0`** (with an automatic bypass for explicitly scoped `document_ids`) so relevant chunks on broad unscoped queries are never dropped.
+> \*`GD-10` returned 1 chunk scoring `0.2548` (just above Flash RAG's `0.25` threshold), yet even with Gateway `RAG_MIN_RELEVANCE_SCORE=0.0` the model achieved **`1.00` abstention faithfulness** without fabricating details.
 
 ### Per-Track Breakdown & Latency Impact of Fail-Fast Streaming Timeout
 
@@ -148,6 +156,7 @@ contextual-agent-hub/
 ├── frontend/                           # React 18 + Vite SPA
 │   ├── .env.example
 │   ├── package.json
+│   ├── vercel.json                     # Vercel /api/* -> Render Gateway rewrite proxy
 │   ├── vite.config.js
 │   └── src/
 │       ├── api/                        # chatApi, client, knowledgeApi, researchApi, sessionsApi
@@ -260,7 +269,7 @@ python services/gateway/tests/eval/run_eval.py --report-name=eval_report.md
 1. Push this repository to GitHub and create a **Blueprint** in Render pointing to `render.yaml`.
 2. Render provisions two services:
    * **`contextual-agent-hub-flash-rag`** (`env: docker`, `rootDir: services/flash-rag`, `Dockerfile`). Build-time step pre-caches `BAAI/bge-small-en-v1.5` ONNX weights; runs `--workers 1 --timeout-keep-alive 65` to avoid duplicate RAM usage on small instances.
-   * **`contextual-agent-hub-gateway`** (`env: python`, `rootDir: services/gateway`, `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`).
+   * **`contextual-agent-hub-gateway`** (`rootDir: services/gateway`, deployed as **Docker** using `services/gateway/Dockerfile`, or `env: python` via `render.yaml`).
 3. Set all `sync: false` secrets in the Render dashboard (`INTERNAL_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`, `GEMINI_API_KEY`, `TAVILY_API_KEY`, `FLASH_RAG_BASE_URL`, `FLASH_RAG_API_KEY`, `CORS_ORIGINS`, `SUPABASE_*`). Set `GEMINI_MODEL=gemini-3.5-flash-lite` on Gateway.
 
 ### Frontend (Vercel)
