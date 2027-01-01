@@ -41,8 +41,14 @@ class AlgorithmicRRFReranker:
 
     @staticmethod
     def _tokenize(text: str) -> Set[str]:
-        """Simple, fast regex token extractor for lexical overlap."""
-        return set(re.findall(r'\b[a-z0-9_]{3,}\b', text.lower()))
+        """Fast regex token extractor preserving percentages, decimals, and numeric tokens."""
+        lowered = text.lower()
+        tokens: Set[str] = set()
+        for tok in re.findall(r"\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?\b|\b[a-z0-9_]{3,}\b", lowered):
+            tokens.add(tok)
+            if tok.endswith("%"):
+                tokens.add(tok[:-1])
+        return tokens
 
     @classmethod
     def _tokenize_meaningful(cls, text: str) -> Set[str]:

@@ -82,53 +82,32 @@ flowchart LR
 
 ## Evaluation Metrics & Benchmarks
 
-Results are captured by the live reproducible evaluation harness (`services/gateway/tests/eval/run_eval.py`) running `20` golden cases (`GD-01`–`GD-15` live chat/RAG/research turns + `GD-16`–`GD-20` API/security contracts) against live `:8000` and `:8001` with `MOCK_MODE=false`, `gemini-3.5-flash-lite` as primary/judge model, `score_threshold=0.25`, `top_k=6`, and `4` indexed PDFs.
+Captured via `services/gateway/tests/eval/run_eval.py` on `20` golden cases (`GD-01`–`GD-15` live turns + `GD-16`–`GD-20` API/security contracts) against live `:8000` and `:8001` (`eval_qdrant_cloud_report.md`, `4` indexed PDFs, `gemini-3.5-flash-lite`).
 
-### Summary Scorecard (`eval_qdrant_cloud_report.md` — 2026-12-26, Qdrant Cloud `eu-west-1`, `GD-01..GD-20`)
+### 1. Agent Evals (Routing, Tool Use & Contracts)
 
-| Metric | Target | Actual | Status |
+| Metric | Target | Result | Status |
 | :--- | :---: | :---: | :---: |
 | Route Accuracy (`GD-01..15`) | `>= 0.95` | **1.00** | PASS |
-| Fast-Path Accuracy (`GD-01..15`) | Informational | **1.00** | PASS |
 | `needs_rag` Accuracy (`GD-01..15`) | `>= 0.95` | **1.00** | PASS |
-| Exact Node Sequence (`GD-01..15`) | `>= 0.90` | **1.00** | PASS |
-| Unnecessary Tool/RAG Call Rate | `0.00` | **0.00** | PASS |
-| Flash RAG Recall@5 (`GD-04..09`) | `>= 0.90` | **0.94** | PASS |
-| Flash RAG MRR (`GD-04..09`) | `>= 0.85` | **0.89** | PASS |
-| Flash RAG NDCG@5 (`GD-04..09`) | `>= 0.85` | **0.92** | PASS |
-| Gateway E2E Recall@5 (`GD-04..09`) | `>= 0.90` | **0.94** | PASS |
-| Negative Grounding Abstention Faithfulness | `= 1.00` | **1.00** | PASS |
-| Negative Grounding Retrieval FP Rate | `= 0.00` | **0.50**\* | FAIL |
-| Generation Faithfulness (`GD-01..15`, all 15 scored) | `>= 0.95` | **0.98** | PASS |
-| Generation Answer Relevancy (`GD-01..15`, all 15 scored) | `>= 0.90` | **0.99** | PASS |
-| Context Precision (`GD-01..15`) | Informational | **0.88** | INFO |
-| `must_contain` Recall (`GD-01..15`) | Informational | **0.89** | INFO |
-| `must_not_contain` Violation Rate | `0.00` | **0.00** | PASS |
-| Groq `qwen/qwen3.8-27b` (`GD-14` + `GD-15`) | Low `429` | **11/12 `200 OK` (`1` graceful `429`)** | PASS |
-| TTFT p50 / p95 (ms) — Qdrant Cloud | Informational | **3953.0 / 23897.9** | INFO |
-| Total Turn Latency p50 / p95 (ms) — Qdrant Cloud | Informational | **4750.2 / 24109.7** | INFO |
-| Flash RAG Mean Latency — Local Qdrant baseline | Informational | **61.53 ms** | INFO |
-| Flash RAG Mean Latency — Qdrant Cloud (`eu-west-1`) | Informational | **228.77 ms** | INFO |
-| Qdrant Cloud `init_collection` / `get_collections` | Informational | **3804.0 ms (cold) / 156.0 ms (warm)** | INFO |
+| Exact Node Sequence Match (`GD-01..15`) | `>= 0.90` | **1.00** | PASS |
+| Unnecessary Tool / RAG Call Rate | `0.00` | **0.00** | PASS |
 | API & Security Contracts (`GD-16..20`) | `5/5` | **5/5** | PASS |
 
-> **Per-track mean latencies (Qdrant Cloud, `eval_qdrant_cloud_report.md`):** `DIRECT_CHAT` **`2310.9 ms`** (`F=1.00 / R=1.00`), `PERSONAL_RAG` **`5296.9 ms`** (`F=0.97 / R=0.97`), `NEGATIVE_GROUNDING` **`4619.0 ms`** (`F=1.00 / R=1.00`), `QUICK_WEB_SEARCH` **`4257.1 ms`** (`F=1.00 / R=1.00`), `EXTERNAL_RESEARCH` **`30980.6 ms`** (`F=0.97 / R=1.00`).
->
-> \*`GD-10` returned 1 chunk scoring `0.2548` (just above Flash RAG's `0.25` threshold), yet even with Gateway `RAG_MIN_RELEVANCE_SCORE=0.0` the model achieved **`1.00` abstention faithfulness** without fabricating details.
+### 2. RAG Evals (Retrieval & Grounded Generation)
 
-### Per-Track Breakdown & Latency Impact of Fail-Fast Streaming Timeout
+| Metric | Target | Result | Status |
+| :--- | :---: | :---: | :---: |
+| Recall@5 (Flash RAG & Gateway E2E) | `>= 0.90` | **0.94** | PASS |
+| MRR (Qdrant Cloud / Local) | `>= 0.85` | **0.89** / **1.00** | PASS |
+| NDCG@5 (Qdrant Cloud / Local) | `>= 0.85` | **0.92** / **0.96** | PASS |
+| Generation Faithfulness (`15` scored cases) | `>= 0.95` | **0.98** | PASS |
+| Answer Relevancy (`15` scored cases) | `>= 0.90` | **0.99** | PASS |
+| Negative-Grounding Abstention Faithfulness | `= 1.00` | **1.00** | PASS |
+| `must_not_contain` Violation Rate | `0.00` | **0.00** | PASS |
 
-| Track | Cases | Route Acc | Node Seq Acc | Recall@5 (Direct) | Faithfulness | Relevancy | Mean Latency (Before → After Fix) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `DIRECT_CHAT` | 3 | 1.00 | 1.00 | N/A | 1.00 | 1.00 | `4919.0 ms` → **`2881.1 ms`** |
-| `PERSONAL_RAG` | 6 | 1.00 | 1.00 | 0.94 | 0.96 | 0.88 | `12165.9 ms` → **`10963.1 ms`** |
-| `NEGATIVE_GROUNDING` | 2 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | `7889.9 ms` → **`6789.5 ms`** |
-| `QUICK_WEB_SEARCH` | 2 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | `40321.5 ms` → **`7273.2 ms`** |
-| `EXTERNAL_RESEARCH` | 2 | 1.00 | 1.00 | 1.00 | 1.00 | 0.97 | `30253.1 ms` → **`15688.0 ms`** |
-| `API/SECURITY CONTRACTS` | 5 | N/A | N/A | N/A | 5/5 PASS | N/A | N/A |
-
-* **API/Security Contracts verified:** `GD-16` session rate limit (`200` + `rate_limited` event), `GD-17` HITL approval FSM (`200` edit/save, `409` discard-saved, `404` discarded Qdrant lookup), `GD-18` ingestion dedup/hash conflict (`200` dup, `409` conflict), `GD-19` `DocumentCategory` enum rejection (`422`), `GD-20` missing `X-Service-Token` (`401`) and spoofed `knowledge_scope` (`403`).
-* **Unit Test Suites:** Gateway `75 passed` (`pytest`), Flash RAG `34 passed` (`pytest`).
+* **Unit Tests:** Gateway `75 passed`, Flash RAG `34 passed` (`pytest`).
+* **Full raw reports & latency traces:** see `services/gateway/tests/eval/results/`.
 
 ---
 

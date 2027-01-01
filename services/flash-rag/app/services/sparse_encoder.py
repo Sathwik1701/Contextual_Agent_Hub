@@ -23,11 +23,20 @@ class FastBM25SparseEncoder:
     def encode(self, texts: List[str]) -> List[Dict[str, Any]]:
         results: List[Dict[str, Any]] = []
         for text in texts:
-            # Tokenize alphanumeric words with length >= 2
-            tokens = re.findall(r"\b[a-zA-Z0-9_\-]{2,}\b", text.lower())
-            if not tokens:
+            # Tokenize words (len >= 2) plus numeric & percentage tokens (e.g., 5%, 12.5%, 95, 2026)
+            raw_tokens = re.findall(
+                r"\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?\b|\b[a-zA-Z0-9_\-]{2,}\b",
+                text.lower(),
+            )
+            if not raw_tokens:
                 results.append({"indices": [], "values": []})
                 continue
+
+            tokens: List[str] = []
+            for tok in raw_tokens:
+                tokens.append(tok)
+                if tok.endswith("%"):
+                    tokens.append(tok[:-1])
 
             tf = collections.Counter(tokens)
             bucket_scores: Dict[int, float] = collections.defaultdict(float)

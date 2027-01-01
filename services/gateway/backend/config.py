@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     # Flash RAG Personal Knowledge Engine
     FLASH_RAG_BASE_URL: str = "http://127.0.0.1:8001"
     FLASH_RAG_API_KEY: str = ""
-    FLASH_RAG_TIMEOUT: float = 10.0
+    FLASH_RAG_TIMEOUT: float = 25.0
     FLASH_RAG_TOP_K: int = 20
     FLASH_RAG_TOP_N: int = 8
     FLASH_RAG_SCORE_THRESHOLD: float = 0.20

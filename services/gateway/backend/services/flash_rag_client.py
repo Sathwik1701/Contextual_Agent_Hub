@@ -63,7 +63,7 @@ class FlashRAGClient:
         if cls._client is None or cls._client.is_closed:
             cls._client = httpx.AsyncClient(
                 base_url=settings.FLASH_RAG_BASE_URL.rstrip("/"),
-                timeout=httpx.Timeout(settings.FLASH_RAG_TIMEOUT, connect=2.0),
+                timeout=httpx.Timeout(settings.FLASH_RAG_TIMEOUT, connect=10.0),
                 limits=httpx.Limits(max_keepalive_connections=10, max_connections=25, keepalive_expiry=30.0),
             )
         return cls._client
@@ -331,7 +331,7 @@ class FlashRAGClient:
                 headers=headers,
                 data=data,
                 files=files,
-                timeout=httpx.Timeout(60.0, connect=5.0),
+                timeout=httpx.Timeout(90.0, connect=10.0),
             )
             result = cls._classify_write_response(resp, fallback_filename=filename)
             logger.info(
@@ -480,7 +480,7 @@ class FlashRAGClient:
                 f"/api/documents/{document_id}",
                 headers=headers,
                 json=payload,
-                timeout=httpx.Timeout(60.0, connect=5.0),
+                timeout=httpx.Timeout(90.0, connect=10.0),
             )
             return cls._classify_write_response(resp, fallback_filename=filename or f"{document_id}.md")
         except httpx.ConnectError:

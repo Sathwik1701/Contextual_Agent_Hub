@@ -150,6 +150,8 @@ export function DocumentsPage() {
       }
     } catch (err) {
       setDocError(err.message || 'Document upload failed.');
+      // Always re-sync list in case proxy timed out after backend committed to Qdrant
+      await loadList(categoryFilter).catch(() => {});
     } finally {
       setUploading(false);
     }

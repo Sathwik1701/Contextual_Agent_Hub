@@ -148,3 +148,33 @@ def test_scoped_broad_query_preserves_top_candidates_when_threshold_drops_all():
         allow_threshold_fallback=True,
     )
     assert [c.chunk_id for c in ranked] == ["c1", "c2"]
+
+
+def test_reranker_and_sparse_encoder_preserve_percentages():
+    from app.services.sparse_encoder import fast_sparse_encoder
+
+    # Short percentage tokens must produce non-empty sparse vectors
+    sparse = fast_sparse_encoder.encode(["5% growth and 12.5% margin"])
+    assert len(sparse[0]["indices"]) > 0
+
+    candidates = [
+        RetrievedChunk(
+            chunk_id="wrong",
+            document_id="doc1",
+            text="Quarterly revenue growth reached 40% while gross margin stayed flat.",
+            section_header="Results",
+        ),
+        RetrievedChunk(
+            chunk_id="right",
+            document_id="doc1",
+            text="Quarterly revenue growth reached 5% while operating margin hit 12.5%.",
+            section_header="Results",
+        ),
+    ]
+    ranked = AlgorithmicRRFReranker.rerank(
+        query="5% growth 12.5% margin",
+        candidate_chunks=candidates,
+        top_n=2,
+        score_threshold=0.20,
+    )
+    assert ranked[0].chunk_id == "right"

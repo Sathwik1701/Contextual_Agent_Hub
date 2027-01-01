@@ -27,8 +27,11 @@ class Settings(BaseSettings):
     ROUTER_MODEL: str = "gpt-4o-mini"
     GENERATION_MODEL: str = "gpt-4o"
 
-    # Dense Embedding Provider: "huggingface" or "openai"
+    # Dense Embedding Provider: "gemini", "huggingface", or "openai"
     EMBEDDING_PROVIDER: str = "huggingface"
+    GEMINI_EMBED_API_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta"
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+    GEMINI_EMBEDDING_DIM: int = 768
     LOCAL_EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
     LOCAL_EMBEDDING_DIM: int = 384
     DENSE_EMBEDDING_MODEL: str = "text-embedding-3-small"
@@ -44,6 +47,8 @@ class Settings(BaseSettings):
 
     @property
     def effective_dense_dim(self) -> int:
+        if self.EMBEDDING_PROVIDER == "gemini" and self.GEMINI_API_KEY:
+            return self.GEMINI_EMBEDDING_DIM
         if self.EMBEDDING_PROVIDER == "openai" and self.OPENAI_API_KEY:
             return self.OPENAI_EMBEDDING_DIM
         return self.LOCAL_EMBEDDING_DIM

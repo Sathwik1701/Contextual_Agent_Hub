@@ -3,6 +3,7 @@ import logging
 import time
 from typing import List, Dict, Any, Optional
 import asyncio
+import httpx
 from openai import AsyncOpenAI
 from fastembed import TextEmbedding
 from app.core.config import settings
@@ -13,13 +14,48 @@ logger = logging.getLogger(__name__)
 class EmbeddingService:
     """
     High-Throughput Dual Embedding Engine:
-    - Dense: FastEmbed ONNX (BAAI/bge-small-en-v1.5) with multi-core parallelism
+    - Dense: Gemini Embeddings API (gemini-embedding-001, 768d) / OpenAI / FastEmbed ONNX fallback
     - Sparse: FastBM25SparseEncoder (Sub-millisecond hashing, 0% OOM probability)
     """
 
     def __init__(self):
         self._openai_client: Optional[AsyncOpenAI] = None
         self._local_dense_model: Optional[TextEmbedding] = None
+
+    async def _get_gemini_embeddings(self, texts: List[str], batch_size: int = 100) -> List[List[float]]:
+        model_name = settings.GEMINI_EMBEDDING_MODEL.strip()
+        if not model_name.startswith("models/"):
+            model_name = f"models/{model_name}"
+        base_url = settings.GEMINI_EMBED_API_BASE_URL.rstrip("/")
+        url = f"{base_url}/{model_name}:batchEmbedContents"
+        headers = {
+            "x-goog-api-key": settings.GEMINI_API_KEY.strip(),
+            "Content-Type": "application/json",
+        }
+        all_embeddings: List[List[float]] = []
+        async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=10.0)) as client:
+            for start in range(0, len(texts), batch_size):
+                chunk = texts[start : start + batch_size]
+                payload = {
+                    "requests": [
+                        {
+                            "model": model_name,
+                            "content": {"parts": [{"text": text}]},
+                            "outputDimensionality": int(settings.GEMINI_EMBEDDING_DIM),
+                        }
+                        for text in chunk
+                    ]
+                }
+                resp = await client.post(url, headers=headers, json=payload)
+                resp.raise_for_status()
+                data = resp.json()
+                embeddings = data.get("embeddings") or []
+                if len(embeddings) != len(chunk):
+                    raise RuntimeError(
+                        f"Gemini embedding count mismatch: expected {len(chunk)}, got {len(embeddings)}"
+                    )
+                all_embeddings.extend(item["values"] for item in embeddings)
+        return all_embeddings
 
     @property
     def openai_client(self) -> AsyncOpenAI:
@@ -65,6 +101,8 @@ class EmbeddingService:
         if not texts:
             return []
 
+        if settings.EMBEDDING_PROVIDER == "gemini" and settings.GEMINI_API_KEY:
+            return await self._get_gemini_embeddings(texts)
         if settings.EMBEDDING_PROVIDER == "openai" and settings.OPENAI_API_KEY:
             response = await self.openai_client.embeddings.create(
                 input=texts,

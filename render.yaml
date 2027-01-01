@@ -9,12 +9,22 @@ services:
     envVars:
       - key: PORT
         value: 8000
+      - key: EMBEDDING_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: GEMINI_EMBEDDING_DIM
+        value: 768
       - key: INTERNAL_API_KEY
         sync: false
       - key: QDRANT_URL
         sync: false
       - key: QDRANT_API_KEY
         sync: false
+      - key: QDRANT_COLLECTION_NAME
+        value: rag_multimodal_documents_v2
 
   - type: web
     name: contextual-agent-hub-gateway
