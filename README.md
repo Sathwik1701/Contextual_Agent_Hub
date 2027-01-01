@@ -82,31 +82,33 @@ flowchart LR
 
 ## Evaluation Metrics & Benchmarks
 
-Captured via `services/gateway/tests/eval/run_eval.py` on `20` golden cases (`GD-01`–`GD-15` live turns + `GD-16`–`GD-20` API/security contracts) against live `:8000` and `:8001` (`eval_qdrant_cloud_report.md`, `4` indexed PDFs, `gemini-3.5-flash-lite`).
+Captured via `services/gateway/tests/eval/run_eval.py` on `20` golden cases (`GD-01`–`GD-15` live turns + `GD-16`–`GD-20` API/security contracts) against live `:8000` and `:8001` (`eval_gemini_768d_full_report.md`, `4` indexed PDFs, **`gemini-embedding-001` 768d** on Qdrant Cloud `eu-west-1`, `gemini-3.5-flash-lite` primary/judge).
 
 ### 1. Agent Evals (Routing, Tool Use & Contracts)
 
 | Metric | Target | Result | Status |
 | :--- | :---: | :---: | :---: |
 | Route Accuracy (`GD-01..15`) | `>= 0.95` | **1.00** | PASS |
+| Fast-Path Accuracy (`GD-01..15`) | Informational | **1.00** | PASS |
 | `needs_rag` Accuracy (`GD-01..15`) | `>= 0.95` | **1.00** | PASS |
 | Exact Node Sequence Match (`GD-01..15`) | `>= 0.90` | **1.00** | PASS |
 | Unnecessary Tool / RAG Call Rate | `0.00` | **0.00** | PASS |
 | API & Security Contracts (`GD-16..20`) | `5/5` | **5/5** | PASS |
 
-### 2. RAG Evals (Retrieval & Grounded Generation)
+### 2. RAG Evals (Retrieval & Grounded Generation — Gemini 768d)
 
 | Metric | Target | Result | Status |
 | :--- | :---: | :---: | :---: |
 | Recall@5 (Flash RAG & Gateway E2E) | `>= 0.90` | **0.94** | PASS |
-| MRR (Qdrant Cloud / Local) | `>= 0.85` | **0.89** / **1.00** | PASS |
-| NDCG@5 (Qdrant Cloud / Local) | `>= 0.85` | **0.92** / **0.96** | PASS |
-| Generation Faithfulness (`15` scored cases) | `>= 0.95` | **0.98** | PASS |
-| Answer Relevancy (`15` scored cases) | `>= 0.90` | **0.99** | PASS |
+| MRR (`GD-04..09`) | `>= 0.85` | **1.00** *(up from 0.89 on 384d)* | PASS |
+| NDCG@5 (`GD-04..09`) | `>= 0.85` | **0.96** *(up from 0.92 on 384d)* | PASS |
+| Generation Faithfulness (`15/15` scored) | `>= 0.95` | **0.98** | PASS |
+| Answer Relevancy (`15/15` scored) | `>= 0.90` | **0.98** | PASS |
 | Negative-Grounding Abstention Faithfulness | `= 1.00` | **1.00** | PASS |
+| `must_contain` Recall (`GD-01..15`) | Informational | **0.90** | INFO |
 | `must_not_contain` Violation Rate | `0.00` | **0.00** | PASS |
 
-* **Unit Tests:** Gateway `75 passed`, Flash RAG `34 passed` (`pytest`).
+* **Embedding Migration Trade-off (`384d ONNX` → `768d Gemini API`):** MRR improved **`0.89 → 1.00`**, NDCG@5 improved **`0.92 → 0.96`**, and Flash RAG RSS dropped from **`~333 MB` → `~108–141 MB`**, trading retrieval mean latency (`228.77 ms` local ONNX → `1413.23 ms` Gemini API round-trip).
 * **Full raw reports & latency traces:** see `services/gateway/tests/eval/results/`.
 
 ---
