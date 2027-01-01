@@ -140,15 +140,16 @@ class AlgorithmicRRFReranker:
         ]
 
         final_ranked = ranked_list[:top_n]
-        if not final_ranked and allow_threshold_fallback and scored_candidates:
+        if allow_threshold_fallback and scored_candidates and len(final_ranked) < top_n:
             final_ranked = [
                 cls._to_ranked_chunk(score, chunk)
                 for score, chunk in scored_candidates[:top_n]
             ]
             logger.info(
-                "Scoped rerank threshold fallback kept top %d/%d candidates (top_n=%d).",
+                "Scoped rerank returned top %d/%d candidates (passed_threshold=%d, top_n=%d).",
                 len(final_ranked),
                 len(candidate_chunks),
+                len(ranked_list),
                 top_n,
             )
         else:

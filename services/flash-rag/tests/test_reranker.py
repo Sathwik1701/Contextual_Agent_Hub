@@ -214,3 +214,28 @@ def test_chunker_assigns_per_chunk_section_headers():
     headers = [c.metadata.section_header for c in chunks]
     assert "PROFESSIONAL SUMMARY" in headers
     assert "WORK EXPERIENCE" in headers
+
+
+def test_scoped_query_returns_full_top_n_even_when_one_chunk_passes_threshold():
+    summary_chunk = RetrievedChunk(
+        chunk_id="summary",
+        document_id="cv-doc",
+        text="Applied AI Engineer with experience building LLM apps and RAG systems.",
+        section_header="PROFESSIONAL SUMMARY",
+    )
+    exp_chunk = RetrievedChunk(
+        chunk_id="experience",
+        document_id="cv-doc",
+        text="Capgemini A4 Analyst September 2024 to July 2026 building ChromaDB pipelines.",
+        section_header="WORK EXPERIENCE",
+    )
+    ranked = AlgorithmicRRFReranker.rerank(
+        query="explain about the work experience this guy has",
+        candidate_chunks=[summary_chunk, exp_chunk],
+        top_n=2,
+        score_threshold=0.20,
+        allow_threshold_fallback=True,
+    )
+    assert [c.chunk_id for c in ranked] == ["summary", "experience"] or set(
+        c.chunk_id for c in ranked
+    ) == {"summary", "experience"}
