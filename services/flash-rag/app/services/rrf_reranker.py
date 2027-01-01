@@ -152,9 +152,16 @@ class AlgorithmicRRFReranker:
                 top_n,
             )
         else:
+            top_score = scored_candidates[0][0] if scored_candidates else 0.0
             logger.info(
-                f"Algorithmic RRF reranked {len(candidate_chunks)} candidates -> Kept {len(final_ranked)} chunks "
-                f"(top_n={top_n}, 0 MB RAM allocated)"
+                "Algorithmic RRF reranked %d candidates -> Kept %d chunks "
+                "(top_n=%d, threshold=%.2f, max_score=%.4f, query_tokens=%d, 0 MB RAM)",
+                len(candidate_chunks),
+                len(final_ranked),
+                top_n,
+                score_threshold,
+                top_score,
+                len(query_tokens),
             )
         return final_ranked
 

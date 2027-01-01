@@ -178,3 +178,39 @@ def test_reranker_and_sparse_encoder_preserve_percentages():
         score_threshold=0.20,
     )
     assert ranked[0].chunk_id == "right"
+
+
+def test_chunker_assigns_per_chunk_section_headers():
+    from app.ingestion.chunker import HierarchicalChunker
+    from app.ingestion.layout_parser import ParsedPage
+
+    summary_block = "PROFESSIONAL SUMMARY"
+    summary_body = "Applied AI Engineer. " * 25
+    exp_block = "WORK EXPERIENCE"
+    exp_body = "Capgemini A4 Analyst building RAG and LangGraph systems. " * 20
+
+    blocks = [
+        {"bbox": (0, 0, 100, 10), "text": summary_block, "is_header": True},
+        {"bbox": (0, 20, 100, 200), "text": summary_body.strip(), "is_header": False},
+        {"bbox": (0, 220, 100, 230), "text": exp_block, "is_header": True},
+        {"bbox": (0, 240, 100, 420), "text": exp_body.strip(), "is_header": False},
+    ]
+    page_text = "\n\n".join(b["text"] for b in blocks)
+    page = ParsedPage(
+        page_number=1,
+        text=page_text,
+        blocks=blocks,
+        has_images=False,
+        has_tables=False,
+    )
+
+    chunker = HierarchicalChunker(chunk_size=700, chunk_overlap=50)
+    chunks = chunker.chunk_document(
+        document_id="cv-doc",
+        filename="cv.pdf",
+        file_hash="abc123",
+        pages=[page],
+    )
+    headers = [c.metadata.section_header for c in chunks]
+    assert "PROFESSIONAL SUMMARY" in headers
+    assert "WORK EXPERIENCE" in headers

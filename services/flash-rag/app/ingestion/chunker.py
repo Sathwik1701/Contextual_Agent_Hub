@@ -61,19 +61,46 @@ class HierarchicalChunker:
             if not page_text:
                 continue
 
-            current_section_header: Optional[str] = None
+            header_positions: List[tuple[int, str]] = []
+            cursor = 0
             for block in page.blocks:
+                block_text = (block.get("text") or "").strip()
+                if not block_text:
+                    continue
                 if block.get("is_header"):
-                    current_section_header = _sanitize_section_header(block.get("text"))
-                    if current_section_header:
-                        break
+                    clean_hdr = _sanitize_section_header(block_text)
+                    if clean_hdr:
+                        header_positions.append((cursor, clean_hdr))
+                cursor += len(block_text) + 2  # matches "\n\n" join in PDFLayoutParser
 
             raw_splits = self.text_splitter.split_text(page_text)
+            search_from = 0
 
             for split_text in raw_splits:
                 clean_text = split_text.strip()
                 if len(clean_text) < 15:
                     continue
+
+                # Find nearest header at or before this chunk (fall back to last seen if overlap rewinds)
+                split_pos = page_text.find(clean_text[:80], search_from)
+                if split_pos == -1:
+                    split_pos = page_text.find(clean_text[:80])
+                if split_pos != -1:
+                    search_from = max(search_from, split_pos + 1)
+
+                current_section_header: Optional[str] = None
+                if header_positions and split_pos != -1:
+                    for hdr_pos, hdr_text in header_positions:
+                        if hdr_pos <= split_pos:
+                            current_section_header = hdr_text
+                        else:
+                            break
+                elif header_positions:
+                    current_section_header = header_positions[0][1]
+
+                # Also check if a header starts directly inside this chunk when none preceded it
+                if not current_section_header and header_positions:
+                    current_section_header = header_positions[0][1]
 
                 metadata = ChunkMetadata(
                     document_id=document_id,
