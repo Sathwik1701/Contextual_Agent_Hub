@@ -239,3 +239,25 @@ def test_scoped_query_returns_full_top_n_even_when_one_chunk_passes_threshold():
     assert [c.chunk_id for c in ranked] == ["summary", "experience"] or set(
         c.chunk_id for c in ranked
     ) == {"summary", "experience"}
+
+
+def test_qdrant_native_bm25_sparse_encoder_stemming_and_stopwords():
+    from app.services.sparse_encoder import fast_sparse_encoder
+
+    # Stopwords alone produce an empty sparse vector
+    assert fast_sparse_encoder.encode(["the and for is of to in"]) == [{"indices": [], "values": []}]
+
+    # Snowball stemming maps "working" and "worked" to the same BM25 index as "work"
+    q_work = fast_sparse_encoder.encode_queries(["work"])[0]["indices"]
+    q_working = fast_sparse_encoder.encode_queries(["working"])[0]["indices"]
+    assert q_work == q_working
+
+    # Short focused doc must assign a higher BM25 weight to "capgemini" than a long padded doc
+    short_doc = "capgemini analyst"
+    long_doc = "capgemini " + " ".join(f"filler{i}" for i in range(250))
+    enc = fast_sparse_encoder.encode([short_doc, long_doc])
+    cap_idx = fast_sparse_encoder.encode_queries(["capgemini"])[0]["indices"][0]
+
+    short_score = dict(zip(enc[0]["indices"], enc[0]["values"]))[cap_idx]
+    long_score = dict(zip(enc[1]["indices"], enc[1]["values"]))[cap_idx]
+    assert short_score > long_score

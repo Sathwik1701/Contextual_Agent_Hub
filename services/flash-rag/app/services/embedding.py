@@ -114,8 +114,12 @@ class EmbeddingService:
             return await loop.run_in_executor(None, self._get_dense_batch, texts, batch_size)
 
     def get_sparse_embeddings(self, texts: List[str]) -> List[Dict[str, Any]]:
-        """Ultra-fast BM25 sparse hashing (executes in milliseconds without blocking)."""
+        """Ultra-fast Okapi BM25 document sparse hashing (IDF computed live by Qdrant)."""
         return fast_sparse_encoder.encode(texts)
+
+    def get_sparse_query_embeddings(self, texts: List[str]) -> List[Dict[str, Any]]:
+        """Ultra-fast Okapi BM25 query sparse hashing (unique terms, no length norm)."""
+        return fast_sparse_encoder.encode_queries(texts)
 
     async def get_sparse_embeddings_async(self, texts: List[str]) -> List[Dict[str, Any]]:
         if not texts:

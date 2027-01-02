@@ -132,9 +132,9 @@ class HybridRetriever:
         # 1. Concurrently generate dense and sparse query embeddings
         dense_task = embedding_service.get_dense_embeddings([query])
         
-        # FastEmbed is sync/cpu-bound: execute in threadpool to avoid blocking event loop
+        # Sparse encoding is sync/CPU-bound: execute in threadpool to avoid blocking event loop
         loop = asyncio.get_running_loop()
-        sparse_task = loop.run_in_executor(None, embedding_service.get_sparse_embeddings, [query])
+        sparse_task = loop.run_in_executor(None, embedding_service.get_sparse_query_embeddings, [query])
 
         dense_vecs = None
         sparse_vecs = None

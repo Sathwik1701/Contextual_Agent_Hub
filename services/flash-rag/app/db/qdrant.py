@@ -93,7 +93,8 @@ class QdrantManager:
                 },
                 sparse_vectors_config={
                     "sparse": models.SparseVectorParams(
-                        index=models.SparseIndexParams(on_disk=False)
+                        index=models.SparseIndexParams(on_disk=False),
+                        modifier=models.Modifier.IDF,
                     )
                 },
             )

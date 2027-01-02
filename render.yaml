@@ -24,7 +24,7 @@ services:
       - key: QDRANT_API_KEY
         sync: false
       - key: QDRANT_COLLECTION_NAME
-        value: rag_multimodal_documents_v2
+        value: rag_multimodal_documents_v3
 
   - type: web
     name: contextual-agent-hub-gateway

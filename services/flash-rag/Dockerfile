@@ -19,9 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --prefix=/install --no-cache-dir -r requirements.txt
 
-# Pre-download & cache BAAI/bge-small-en-v1.5 ONNX weights at build time
+# Pre-download & cache BAAI/bge-small-en-v1.5 ONNX weights + Qdrant/bm25 assets at build time
 RUN PYTHONPATH=/install/lib/python3.11/site-packages \
-    python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='BAAI/bge-small-en-v1.5', cache_dir='/opt/fastembed_cache')"
+    python -c "from fastembed import TextEmbedding, SparseTextEmbedding; TextEmbedding(model_name='BAAI/bge-small-en-v1.5', cache_dir='/opt/fastembed_cache'); SparseTextEmbedding(model_name='Qdrant/bm25', cache_dir='/opt/fastembed_cache')"
 
 FROM python:3.11-slim AS runtime
 
